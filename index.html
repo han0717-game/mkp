@@ -12,34 +12,29 @@
     :root {
       --pen-purple-dark: #4c1d95;
       --pen-purple: #6d28d9;
-      --pen-purple-light: #8b5cf6;
     }
 
     body {
       font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
-      overscroll-behavior: none;
-      -webkit-tap-highlight-color: transparent;
     }
 
-    /* 主畫面初始完全隱藏，待所有音效、圖片、字型與排版載入完成後才平滑顯示 */
+    /* 主畫面淡入控制（等待資源就緒後顯示） */
     .app-reveal {
       opacity: 0;
-      visibility: hidden;
-      transition: opacity 480ms cubic-bezier(0.22, 1, 0.36, 1), visibility 480ms ease;
+      transition: opacity 0.45s ease;
     }
     .app-reveal.is-ready {
       opacity: 1;
-      visibility: visible;
     }
 
-    /* 互動舞台容器：禁止手勢捲動頁面與選取文字 */
+    /* 互動舞台防選取與防手機預設頁面捲動 */
     #stage-container {
       touch-action: none;
       user-select: none;
       -webkit-user-select: none;
     }
 
-    /* 注射筆基準畫布（920 x 210 邏輯座標，動態縮放並支援自動直/橫向旋轉） */
+    /* 注射筆等比縮放與直橫旋轉基準容器 */
     #pen-scaler {
       position: absolute;
       top: 50%;
@@ -50,128 +45,166 @@
       will-change: transform;
     }
 
-    /* 螺旋轉軸樣式 */
+    /* 螺旋轉軸樣式（擬真白色霧面塑膠 + 立體螺旋溝槽） */
     .spiral-shaft-bg {
-      background-color: #f8fafc;
+      background-color: #f1f5f9;
       background-image:
-        linear-gradient(180deg, rgba(15, 23, 42, 0.22) 0%, rgba(255, 255, 255, 0.9) 24%, rgba(255, 255, 255, 0.98) 48%, rgba(148, 163, 184, 0.22) 76%, rgba(15, 23, 42, 0.36) 100%),
+        linear-gradient(
+          180deg,
+          rgba(15, 23, 42, 0.34) 0%,
+          rgba(100, 116, 139, 0.14) 10%,
+          rgba(255, 255, 255, 0.92) 26%,
+          rgba(255, 255, 255, 1) 46%,
+          rgba(226, 232, 240, 0.72) 66%,
+          rgba(100, 116, 139, 0.32) 86%,
+          rgba(15, 23, 42, 0.48) 100%
+        ),
         repeating-linear-gradient(
-          -72deg,
+          -76deg,
           transparent 0px,
-          transparent 34px,
-          rgba(100, 116, 139, 0.26) 34px,
-          rgba(100, 116, 139, 0.26) 36px,
-          rgba(255, 255, 255, 0.85) 36px,
-          rgba(255, 255, 255, 0.85) 39px
+          transparent 31px,
+          rgba(71, 85, 105, 0.32) 31px,
+          rgba(71, 85, 105, 0.32) 33px,
+          rgba(255, 255, 255, 0.95) 33px,
+          rgba(255, 255, 255, 0.95) 36px
         );
+      box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.65),
+        inset 0 -3px 5px rgba(15, 23, 42, 0.25);
     }
 
-    /* 轉軸上的動態刻度線（隨旋轉上下滾動） */
+    /* 轉軸上的動態刻度線（沿螺旋溝槽分布並隨旋轉上下滾動） */
     .shaft-ticks-overlay {
       background-image:
         repeating-linear-gradient(
           180deg,
           transparent 0px,
-          transparent 9px,
-          rgba(30, 41, 59, 0.72) 9px,
-          rgba(30, 41, 59, 0.72) 11px
+          transparent 7px,
+          rgba(15, 23, 42, 0.78) 7px,
+          rgba(15, 23, 42, 0.78) 8.5px
         );
       mask-image: repeating-linear-gradient(
-        90deg,
+        -76deg,
         transparent 0px,
-        transparent 28px,
-        black 28px,
-        black 40px
+        transparent 22px,
+        black 22px,
+        black 31px,
+        transparent 31px,
+        transparent 36px
       );
       -webkit-mask-image: repeating-linear-gradient(
-        90deg,
+        -76deg,
         transparent 0px,
-        transparent 28px,
-        black 28px,
-        black 40px
+        transparent 22px,
+        black 22px,
+        black 31px,
+        transparent 31px,
+        transparent 36px
       );
     }
 
-    /* 紫色旋轉按鈕立體紋理 */
+    /* 紫色旋轉按鈕立體紋理（還原實體深紫霧面塑膠與環狀邊緣） */
     .purple-knob {
       background: linear-gradient(
         180deg,
-        #3b0764 0%,
-        #5b21b6 18%,
-        #7c3aed 40%,
-        #6d28d9 62%,
-        #4c1d95 85%,
-        #2e1065 100%
+        #22063d 0%,
+        #3b1263 14%,
+        #58218a 30%,
+        #6b2ca3 46%,
+        #4c187a 70%,
+        #2f0c52 88%,
+        #1a0530 100%
       );
       box-shadow:
-        inset 2px 0 3px rgba(255, 255, 255, 0.28),
-        inset -3px 0 6px rgba(0, 0, 0, 0.45),
-        4px 6px 14px rgba(0, 0, 0, 0.35);
+        inset 3px 0 4px rgba(255, 255, 255, 0.22),
+        inset -4px 0 7px rgba(0, 0, 0, 0.55),
+        4px 8px 16px rgba(0, 0, 0, 0.42);
     }
 
-    /* 紫色按鈕上的防滑凹凸稜線（旋轉時上下滾動模擬自轉） */
+    /* 紫色按鈕上的寬窄防滑凹凸稜線（旋轉時上下滾動模擬自轉） */
     .knob-ribs {
       background-image: repeating-linear-gradient(
         180deg,
-        rgba(255, 255, 255, 0.16) 0px,
-        rgba(255, 255, 255, 0.16) 3px,
-        transparent 3px,
-        transparent 8px,
-        rgba(0, 0, 0, 0.28) 8px,
-        rgba(0, 0, 0, 0.28) 12px
+        rgba(255, 255, 255, 0.14) 0px,
+        rgba(255, 255, 255, 0.14) 2px,
+        transparent 2px,
+        transparent 9px,
+        rgba(0, 0, 0, 0.36) 9px,
+        rgba(0, 0, 0, 0.36) 14px
       );
     }
 
-    /* 透明玻璃藥管立體反光 */
+    /* 透明玻璃藥管立體雙層折射反光 */
     .glass-cartridge {
       background: linear-gradient(
         180deg,
-        rgba(255, 255, 255, 0.55) 0%,
-        rgba(255, 255, 255, 0.88) 16%,
-        rgba(226, 232, 240, 0.38) 42%,
-        rgba(255, 255, 255, 0.2) 65%,
-        rgba(148, 163, 184, 0.38) 88%,
-        rgba(255, 255, 255, 0.65) 100%
+        rgba(226, 232, 240, 0.72) 0%,
+        rgba(255, 255, 255, 0.96) 11%,
+        rgba(241, 245, 249, 0.42) 22%,
+        rgba(255, 255, 255, 0.14) 48%,
+        rgba(203, 213, 225, 0.22) 72%,
+        rgba(100, 116, 139, 0.38) 87%,
+        rgba(255, 255, 255, 0.85) 95%,
+        rgba(148, 163, 184, 0.55) 100%
       );
       box-shadow:
-        inset 0 2px 5px rgba(255, 255, 255, 0.9),
-        inset 0 -4px 8px rgba(15, 23, 42, 0.22),
-        0 8px 20px rgba(0, 0, 0, 0.28);
+        inset 0 2px 4px rgba(255, 255, 255, 0.95),
+        inset 0 -3px 6px rgba(15, 23, 42, 0.28),
+        0 10px 22px rgba(0, 0, 0, 0.32);
     }
 
-    /* 筆身標籤圓柱立體光影 */
+    /* 筆身標籤圓柱立體光影（霧面微光紙質） */
     .label-cylinder {
       background: linear-gradient(
         180deg,
-        #cbd5e1 0%,
-        #f8fafc 18%,
-        #ffffff 45%,
-        #f1f5f9 75%,
-        #94a3b8 100%
+        #94a3b8 0%,
+        #e2e8f0 10%,
+        #ffffff 28%,
+        #ffffff 54%,
+        #f1f5f9 76%,
+        #cbd5e1 91%,
+        #64748b 100%
       );
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.32);
     }
 
-    /* 灰色尾段外殼圓柱立體光影 */
+    /* 台灣原廠標籤斜角六邊形劑量色塊 */
+    .mg-hex-badge {
+      clip-path: polygon(10% 0%, 100% 0%, 100% 100%, 10% 100%, 0% 50%);
+    }
+
+    /* 灰色尾段外殼圓柱立體光影（霧面醫療級灰塑膠） */
     .grey-housing {
       background: linear-gradient(
         180deg,
-        #94a3b8 0%,
-        #e2e8f0 20%,
-        #cbd5e1 48%,
-        #94a3b8 80%,
-        #64748b 100%
+        #78828e 0%,
+        #cfd6de 14%,
+        #e4e8ed 30%,
+        #d4dae1 52%,
+        #b0b8c2 78%,
+        #7a838f 93%,
+        #535b66 100%
       );
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
     }
 
-    /* 劑量視窗內凹陰影 */
+    /* 劑量視窗內凹陰影與曲面玻璃反光 */
     .dose-window-inset {
       box-shadow:
-        inset 0 6px 10px rgba(15, 23, 42, 0.55),
-        inset 0 -6px 10px rgba(15, 23, 42, 0.55),
-        inset 3px 0 5px rgba(15, 23, 42, 0.35),
-        0 1px 0 rgba(255, 255, 255, 0.6);
+        inset 0 7px 11px rgba(15, 23, 42, 0.62),
+        inset 0 -7px 11px rgba(15, 23, 42, 0.62),
+        inset 4px 0 6px rgba(15, 23, 42, 0.42),
+        inset -2px 0 4px rgba(15, 23, 42, 0.25),
+        0 1px 0 rgba(255, 255, 255, 0.65);
+    }
+    .window-glass-glare {
+      background: linear-gradient(
+        180deg,
+        rgba(15, 23, 42, 0.46) 0%,
+        rgba(255, 255, 255, 0.26) 22%,
+        transparent 34%,
+        transparent 72%,
+        rgba(15, 23, 42, 0.56) 100%
+      );
     }
 
     /* 自訂捲軸 */
@@ -190,7 +223,7 @@
 </head>
 <body class="min-h-screen flex flex-col bg-slate-950 text-slate-100 selection:bg-purple-500/30 overflow-hidden">
 
-  <!-- 全畫面資源預載遮罩（所有字型、音效緩衝、圖片素材與首幀排版就緒後自動淡出） -->
+  <!-- 全畫面資源預載遮罩（所有字型、音效緩衝與首幀排版就緒後自動淡出） -->
   <div id="app-preloader" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-950 px-6 transition-opacity duration-500">
     <div class="w-full max-w-sm flex flex-col items-center gap-5">
       <!-- 載入動畫圖示 -->
@@ -228,10 +261,6 @@
           <span id="check-fonts" class="font-mono text-slate-500">載入中...</span>
         </div>
         <div class="flex items-center justify-between text-slate-400">
-          <span>圖片與視覺素材</span>
-          <span id="check-images" class="font-mono text-slate-500">等待中</span>
-        </div>
-        <div class="flex items-center justify-between text-slate-400">
           <span>機械音效緩衝預載</span>
           <span id="check-audio" class="font-mono text-slate-500">等待中</span>
         </div>
@@ -257,11 +286,11 @@
       </div>
 
       <div class="flex items-center gap-2">
-        <!-- 規格選擇（預設 10mg） -->
+        <!-- 規格選擇（2.5mg / 5mg / 10mg，預設 10mg） -->
         <select id="pen-strength" aria-label="選擇筆型規格" class="bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-semibold text-white px-2.5 py-2 rounded-xl border border-slate-700 focus:outline-none focus:ring-2 focus:ring-purple-500 cursor-pointer">
+          <option value="2.5">2.5 mg（總計 10mg）</option>
           <option value="5">5 mg（總計 20mg）</option>
           <option value="10" selected>10 mg（總計 40mg）</option>
-          <option value="15">15 mg（總計 60mg）</option>
         </select>
 
         <!-- 直向 / 橫向手動切換按鈕 -->
@@ -343,95 +372,119 @@
 
         <!-- 注射筆等比縮放與旋轉容器 -->
         <div id="pen-scaler">
-          <!-- ========== 模式 A：內建高擬真分層注射筆 ========== -->
+          <!-- 內建高擬真分層注射筆 -->
           <div id="builtin-pen" class="relative w-full h-full">
 
+            <!-- 0. 實體桌面柔和投影（隨轉軸伸出動態拉長） -->
+            <div id="pen-shadow" class="absolute top-[156px] left-[44px] h-[22px] rounded-full bg-black/55 blur-md pointer-events-none" style="width: 668px;"></div>
+
             <!-- 1. 底部可伸出旋轉的刻度轉軸 + 紫色旋鈕（位於筆身底層，向右伸出） -->
-            <div id="builtin-shaft-group" class="absolute top-[52px] left-[435px] w-[320px] h-[106px] flex items-center" style="transform: translateX(0px);">
+            <div id="builtin-shaft-group" class="absolute top-[52px] left-[390px] w-[320px] h-[106px] flex items-center" style="transform: translateX(0px);">
               <!-- 螺旋白色轉軸本體 -->
-              <div class="relative w-[274px] h-[82px] spiral-shaft-bg rounded-r-md border-y border-slate-300/80 overflow-hidden shadow-md">
+              <div id="builtin-shaft-body" class="relative w-[274px] h-[80px] spiral-shaft-bg rounded-r-sm border-y border-slate-400/50 overflow-hidden shadow-md">
                 <!-- 動態旋轉刻度層 -->
-                <div id="builtin-shaft-ticks" class="absolute -top-[120px] left-0 w-full h-[360px] shaft-ticks-overlay"></div>
-                <!-- 轉軸末端 0 標記 -->
-                <div id="builtin-shaft-zero" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-800 font-extrabold text-lg tracking-tighter opacity-80 select-none">
-                  0
+                <div id="builtin-shaft-ticks" class="absolute -top-[140px] left-0 w-full h-[380px] shaft-ticks-overlay"></div>
+                <!-- 轉軸末端實體「└ 0」標記 -->
+                <div id="builtin-shaft-zero" class="absolute right-3.5 top-1/2 -translate-y-1/2 flex items-center gap-0.5 text-slate-900 font-extrabold text-[17px] tracking-tighter opacity-85 select-none">
+                  <span class="text-[11px] font-bold opacity-70">└</span>
+                  <span>0</span>
                 </div>
               </div>
-              <!-- 紫色旋轉按鈕 -->
-              <div class="relative -ml-1 w-[48px] h-[98px] purple-knob rounded-r-xl rounded-l-md overflow-hidden border border-purple-900/70">
-                <div id="builtin-knob-ribs" class="absolute -top-[120px] inset-x-1 h-[360px] knob-ribs opacity-90"></div>
+              <!-- 紫色旋轉按鈕（含微凸左緣環與防滑壓紋） -->
+              <div class="relative -ml-1 w-[50px] h-[98px] purple-knob rounded-r-[11px] rounded-l-[5px] overflow-hidden border border-purple-950/80">
+                <!-- 左側微凸邊環 -->
+                <div class="absolute left-0 inset-y-0 w-[5px] bg-gradient-to-r from-purple-950/60 via-purple-300/25 to-purple-950/40"></div>
+                <!-- 防滑凹凸稜線 -->
+                <div id="builtin-knob-ribs" class="absolute -top-[140px] left-[7px] right-[6px] h-[380px] knob-ribs opacity-95"></div>
+                <!-- 右端微收邊高光 -->
+                <div class="absolute right-0 inset-y-1 w-[4px] bg-gradient-to-l from-black/45 to-transparent"></div>
               </div>
             </div>
 
-            <!-- 2. 視窗內的滾動數字滾輪（夾在轉軸與挖空筆身之間） -->
-            <div class="absolute top-[74px] left-[624px] w-[48px] h-[62px] bg-slate-100 rounded-md overflow-hidden dose-window-inset">
+            <!-- 2. 視窗內的滾動數字滾輪（精準對齊挖空視窗） -->
+            <div class="absolute top-[74px] left-[594px] w-[48px] h-[62px] bg-gradient-to-b from-slate-200 via-slate-50 to-slate-200 rounded-md overflow-hidden dose-window-inset">
               <div id="drum-strip" class="absolute left-0 right-0 top-0 flex flex-col items-center will-change-transform"></div>
-              <!-- 圓柱滾輪上下弧度陰影 -->
-              <div class="absolute inset-0 pointer-events-none" style="background: linear-gradient(180deg, rgba(15,23,42,0.45) 0%, transparent 26%, transparent 74%, rgba(15,23,42,0.5) 100%);"></div>
+              <!-- 圓柱滾輪上下弧度陰影 + 視窗微曲面反光 -->
+              <div class="absolute inset-0 pointer-events-none window-glass-glare"></div>
             </div>
 
             <!-- 3. 上層筆身主體（固定不動，含挖空視窗） -->
-            <div class="absolute top-[42px] left-[32px] w-[660px] h-[126px] flex items-center pointer-events-none">
-              <!-- 最左側針頭保護接頭 -->
-              <div class="w-[14px] h-[16px] bg-gradient-to-b from-slate-200 via-white to-slate-400 rounded-l-full shadow"></div>
-              <div class="w-[34px] h-[54px] bg-gradient-to-b from-slate-300 via-white to-slate-400 rounded-md border-x border-slate-300 shadow-md flex flex-col justify-evenly px-1">
-                <div class="h-[2px] bg-slate-300/80 rounded"></div>
-                <div class="h-[2px] bg-slate-300/80 rounded"></div>
-                <div class="h-[2px] bg-slate-300/80 rounded"></div>
-                <div class="h-[2px] bg-slate-300/80 rounded"></div>
+            <div class="absolute top-[42px] left-[32px] w-[630px] h-[126px] flex items-center pointer-events-none">
+              <!-- 最左側針頭保護接頭與橡膠隔膜 -->
+              <div class="w-[5px] h-[13px] bg-gradient-to-b from-slate-400 via-slate-200 to-slate-500 rounded-l-sm"></div>
+              <div class="w-[10px] h-[18px] bg-gradient-to-b from-slate-200 via-white to-slate-400 rounded-l-sm shadow"></div>
+              <div class="w-[34px] h-[54px] bg-gradient-to-b from-slate-300 via-white to-slate-400 rounded-[5px] border-x border-slate-300/90 shadow-md flex flex-col justify-evenly px-1">
+                <div class="h-[2px] bg-slate-300/90 rounded"></div>
+                <div class="h-[2px] bg-slate-300/90 rounded"></div>
+                <div class="h-[2px] bg-slate-300/90 rounded"></div>
+                <div class="h-[2px] bg-slate-300/90 rounded"></div>
+                <div class="h-[2px] bg-slate-300/90 rounded"></div>
               </div>
 
               <!-- 透明玻璃藥管 -->
-              <div class="relative w-[228px] h-[78px] glass-cartridge rounded-l-xl border-y border-l border-white/60 overflow-hidden flex items-center">
-                <!-- 藥管底部刻度線 -->
-                <div class="absolute bottom-1 left-5 right-8 flex justify-between items-end opacity-65">
-                  <div class="w-[2px] h-4 bg-white rounded-full shadow"></div>
-                  <div class="w-[2px] h-2 bg-white rounded-full"></div>
-                  <div class="w-[2px] h-4 bg-white rounded-full shadow"></div>
-                  <div class="w-[2px] h-2 bg-white rounded-full"></div>
-                  <div class="w-[2px] h-4 bg-white rounded-full shadow"></div>
-                  <div class="w-[2px] h-2 bg-white rounded-full"></div>
-                  <div class="w-[2px] h-4 bg-white rounded-full shadow"></div>
+              <div class="relative w-[227px] h-[78px] glass-cartridge rounded-l-xl border-y border-l border-white/70 overflow-hidden flex items-center">
+                <!-- 藥管上方細長鏡面高光 -->
+                <div class="absolute top-[6px] left-3 right-10 h-[4px] bg-white/80 rounded-full blur-[0.5px]"></div>
+                <!-- 藥管內部無色清澈藥液微透層 -->
+                <div class="absolute inset-y-[9px] left-[6px] right-[36px] rounded-l-lg bg-gradient-to-b from-sky-50/15 via-white/10 to-slate-400/15 border-r border-white/40"></div>
+                <!-- 藥管底部透明凸起刻度線 -->
+                <div class="absolute bottom-1 left-5 right-10 flex justify-between items-end opacity-75">
+                  <div class="w-[2.5px] h-[15px] bg-gradient-to-r from-slate-300/80 via-white to-slate-400/70 rounded-full shadow-sm"></div>
+                  <div class="w-[2px] h-[7px] bg-white/80 rounded-full"></div>
+                  <div class="w-[2.5px] h-[15px] bg-gradient-to-r from-slate-300/80 via-white to-slate-400/70 rounded-full shadow-sm"></div>
+                  <div class="w-[2px] h-[7px] bg-white/80 rounded-full"></div>
+                  <div class="w-[2.5px] h-[15px] bg-gradient-to-r from-slate-300/80 via-white to-slate-400/70 rounded-full shadow-sm"></div>
+                  <div class="w-[2px] h-[7px] bg-white/80 rounded-full"></div>
+                  <div class="w-[2.5px] h-[15px] bg-gradient-to-r from-slate-300/80 via-white to-slate-400/70 rounded-full shadow-sm"></div>
                 </div>
-                <!-- 灰色橡膠推桿頭 -->
-                <div class="ml-auto mr-1 w-[34px] h-[68px] bg-gradient-to-b from-slate-500 via-slate-600 to-slate-800 rounded-l-xl border-l-2 border-slate-400/60 shadow-inner"></div>
+                <!-- 實體雙環灰色橡膠活塞（Plunger） -->
+                <div class="relative ml-auto mr-0.5 w-[38px] h-[68px] flex items-center">
+                  <!-- 圓錐形活塞前端 -->
+                  <div class="w-[7px] h-[44px] bg-gradient-to-b from-slate-400 via-slate-600 to-slate-800 rounded-l-full"></div>
+                  <!-- 雙密封環本體 -->
+                  <div class="w-[31px] h-[66px] bg-gradient-to-b from-slate-500 via-slate-700 to-slate-900 rounded-l-md border-l border-slate-400/50 flex justify-evenly items-stretch py-0.5 shadow-inner">
+                    <div class="w-[4px] bg-gradient-to-b from-slate-400/40 via-slate-900/70 to-slate-400/40 rounded-full"></div>
+                    <div class="w-[4px] bg-gradient-to-b from-slate-400/40 via-slate-900/70 to-slate-400/40 rounded-full"></div>
+                  </div>
+                </div>
               </div>
 
-              <!-- 銀色金屬銜接環 -->
-              <div class="w-[12px] h-[106px] bg-gradient-to-b from-slate-400 via-slate-100 to-slate-500 rounded-l-sm border-r border-slate-300/70"></div>
+              <!-- 銀色半透明過渡銜接環 -->
+              <div class="w-[12px] h-[106px] bg-gradient-to-b from-slate-400 via-slate-100 to-slate-500 rounded-l-sm border-r border-slate-300/80 shadow-inner"></div>
 
               <!-- 白色品牌標籤段 -->
               <div class="relative w-[212px] h-[106px] label-cylinder px-4 py-2 flex flex-col justify-center">
                 <div class="text-[8px] font-mono text-slate-500 tracking-wider leading-none mb-0.5">M-3555 YL00117TW00</div>
-                <div class="flex items-baseline gap-1 leading-none">
+                <div class="flex items-baseline gap-0.5 leading-none">
                   <span class="text-[19px] font-extrabold text-slate-900 tracking-tight">猛健樂</span>
                   <span class="text-[10px] font-bold text-slate-700">®筆</span>
                 </div>
                 <div id="label-dosage-zh" class="text-[12px] font-bold text-slate-800 mt-0.5 leading-tight">10毫克/0.6毫升</div>
                 <div class="mt-1 flex items-center gap-1.5">
-                  <span class="text-[15px] font-extrabold text-purple-800 tracking-tight leading-none">mounjaro<sup class="text-[9px]">®</sup></span>
-                  <span id="label-badge-mg" class="px-1.5 py-0.5 rounded bg-pink-600 text-white text-[10px] font-bold leading-none shadow-sm">10 毫克</span>
+                  <span class="text-[15px] font-extrabold text-purple-900 tracking-tight leading-none">mounjaro<sup class="text-[9px]">®</sup></span>
+                  <span id="label-badge-mg" class="mg-hex-badge pl-2.5 pr-2 py-0.5 bg-pink-600 text-white text-[10px] font-bold leading-none shadow-sm">10 毫克</span>
                 </div>
-                <div class="text-[11px] font-bold text-slate-800 leading-tight mt-0.5">KwikPen</div>
-                <div class="text-[8px] text-slate-600 leading-none">solution for injection</div>
+                <div class="text-[11px] font-extrabold text-slate-800 leading-tight mt-0.5">KwikPen</div>
+                <div class="text-[8px] text-slate-600 font-medium leading-none">solution for injection</div>
               </div>
 
-              <!-- 灰色尾段外殼（含真實挖空視窗） -->
-              <div class="relative w-[130px] h-[106px] rounded-r-xl overflow-hidden shadow-xl">
+              <!-- 灰色尾段外殼（含真實挖空視窗與立體浮雕指針） -->
+              <div class="relative w-[130px] h-[106px] rounded-r-[14px] overflow-hidden shadow-2xl">
                 <!-- 上半外殼 -->
                 <div class="absolute top-0 inset-x-0 h-[22px] grey-housing"></div>
                 <!-- 下半外殼 -->
                 <div class="absolute bottom-0 inset-x-0 h-[22px] grey-housing"></div>
-                <!-- 左側外殼（含箭頭指針） -->
+                <!-- 左側外殼（含浮雕指針板） -->
                 <div class="absolute top-[22px] bottom-[22px] left-0 w-[62px] grey-housing flex items-center justify-end pr-0.5">
-                  <div class="w-[34px] h-[44px] bg-gradient-to-b from-slate-200 via-slate-300 to-slate-400 rounded-l-md shadow border border-slate-400/60 flex items-center justify-end">
-                    <div class="w-0 h-0 border-y-[6px] border-y-transparent border-l-[10px] border-l-slate-700 translate-x-[9px] drop-shadow"></div>
+                  <div class="w-[34px] h-[44px] bg-gradient-to-b from-slate-200 via-slate-300 to-slate-400 rounded-l-[5px] shadow-md border-y border-l border-white/50 flex items-center justify-end">
+                    <!-- 立體三角形箭頭指針（精準指向視窗正中央） -->
+                    <div class="w-0 h-0 border-y-[5.5px] border-y-transparent border-l-[11px] border-l-slate-200 translate-x-[10px] drop-shadow-[1px_1px_1px_rgba(15,23,42,0.55)]"></div>
                   </div>
                 </div>
                 <!-- 右側外殼 -->
                 <div class="absolute top-[22px] bottom-[22px] right-0 w-[20px] grey-housing"></div>
-                <!-- 視窗邊框倒角 -->
-                <div class="absolute top-[22px] bottom-[22px] left-[62px] right-[20px] rounded border-2 border-slate-500/70 pointer-events-none"></div>
+                <!-- 視窗塑膠倒角外框 -->
+                <div class="absolute top-[22px] bottom-[22px] left-[62px] right-[20px] rounded-[4px] border-2 border-slate-500/75 shadow-[inset_0_1px_2px_rgba(0,0,0,0.45)] pointer-events-none"></div>
               </div>
             </div>
           </div>
@@ -463,8 +516,19 @@
     // 猛健樂筆（Mounjaro KwikPen）0~60 格互動模擬器核心邏輯
     // =========================================================
 
-    // 各規格設定（完全對應猛健樂劑量對照表：60 格 = 單劑量 = 0.60 mL / cc）
+    // 各規格設定（60 格 = 單劑量 = 0.60 mL / cc）
     const STRENGTH_CONFIG = {
+      2.5: {
+        singleMg: 2.5,
+        totalMg: 10,
+        badgeBg: '#64748b',
+        zhText: '2.5毫克/0.6毫升',
+        quickJumps: [
+          { clicks: 0, label: '歸零 (0格)' },
+          { clicks: 30, label: '30格 (1.25mg / 0.3cc)' },
+          { clicks: 60, label: '60格 (2.5mg / 0.6cc)' }
+        ]
+      },
       5: {
         singleMg: 5,
         totalMg: 20,
@@ -488,49 +552,50 @@
           { clicks: 45, label: '45格 (7.5mg / 0.45cc)' },
           { clicks: 60, label: '60格 (10mg / 0.6cc)' }
         ]
-      },
-      15: {
-        singleMg: 15,
-        totalMg: 60,
-        badgeBg: '#ea580c',
-        zhText: '15毫克/0.6毫升',
-        quickJumps: [
-          { clicks: 0, label: '歸零 (0格)' },
-          { clicks: 10, label: '10格 (2.5mg / 0.1cc)' },
-          { clicks: 20, label: '20格 (5mg / 0.2cc)' },
-          { clicks: 30, label: '30格 (7.5mg / 0.3cc)' },
-          { clicks: 40, label: '40格 (10mg / 0.4cc)' },
-          { clicks: 50, label: '50格 (12.5mg / 0.5cc)' },
-          { clicks: 60, label: '60格 (15mg / 0.6cc)' }
-        ]
       }
     };
 
     const VERTICAL_BREAKPOINT = 680; // 寬度小於 680px 自動預設為直向
+    const MAX_CLICKS = 60;
+    const CLICKS_PER_REV = 15;       // 每 15 格轉完 1 圈（60 格共 4 圈）
+    const MAX_EXTEND_PX = 176;       // 轉到 60 格時的總伸出像素
+    const DRUM_ITEM_H = 22;          // 實體緊密間距（讓視窗內自然同時露出上下鄰近刻度）
 
-    // 應用程式狀態
+    // 應用狀態
     const state = {
       clicks: 0,
-      maxClicks: 60,
-      strengthMg: 10, // 預設 10mg（總劑量 40mg）
+      strengthKey: '10',
       soundEnabled: true,
+      audioUnlocked: false,
       isVertical: false,
-      lastAutoBucket: null,
-      wheelAccumulator: 0,
-      touchAccumulator: 0,
-      lastTouchY: null,
-      clicksPerRev: 15
+      manualOrientation: null,       // null 表示跟隨寬度自動切換
+      lastWidthIsVertical: null,
+      wheelAccum: 0,
+      touchActive: false,
+      touchLastY: 0,
+      touchAccum: 0
     };
 
-    // DOM 參照
+    // DOM 元素參照
     const els = {
-      penStrength: document.getElementById('pen-strength'),
+      preloader: document.getElementById('app-preloader'),
+      preloaderBar: document.getElementById('preloader-bar'),
+      preloaderStatus: document.getElementById('preloader-status'),
+      preloaderStepLabel: document.getElementById('preloader-step-label'),
+      preloaderPercent: document.getElementById('preloader-percent'),
+      checkFonts: document.getElementById('check-fonts'),
+      checkAudio: document.getElementById('check-audio'),
+      checkStage: document.getElementById('check-stage'),
+
       headerSpecSubtitle: document.getElementById('header-spec-subtitle'),
+      penStrength: document.getElementById('pen-strength'),
       orientationToggle: document.getElementById('orientation-toggle'),
       orientationLabel: document.getElementById('orientation-label'),
       soundToggle: document.getElementById('sound-toggle'),
       soundIcon: document.getElementById('sound-icon'),
       soundLabel: document.getElementById('sound-label'),
+      audioUnlockBanner: document.getElementById('audio-unlock-banner'),
+
       clickDisplay: document.getElementById('click-display'),
       clickProgress: document.getElementById('click-progress'),
       doseDisplay: document.getElementById('dose-display'),
@@ -539,695 +604,637 @@
       windowStatusHint: document.getElementById('window-status-hint'),
       gestureHint: document.getElementById('gesture-hint'),
       angleBadge: document.getElementById('angle-badge'),
-      audioUnlockBanner: document.getElementById('audio-unlock-banner'),
+
       stageContainer: document.getElementById('stage-container'),
       penScaler: document.getElementById('pen-scaler'),
-      builtinPen: document.getElementById('builtin-pen'),
-      builtinShaftGroup: document.getElementById('builtin-shaft-group'),
-      builtinShaftTicks: document.getElementById('builtin-shaft-ticks'),
-      builtinShaftZero: document.getElementById('builtin-shaft-zero'),
-      builtinKnobRibs: document.getElementById('builtin-knob-ribs'),
+      penShadow: document.getElementById('pen-shadow'),
+      shaftGroup: document.getElementById('builtin-shaft-group'),
+      shaftBody: document.getElementById('builtin-shaft-body'),
+      shaftTicks: document.getElementById('builtin-shaft-ticks'),
+      shaftZero: document.getElementById('builtin-shaft-zero'),
+      knobRibs: document.getElementById('builtin-knob-ribs'),
       drumStrip: document.getElementById('drum-strip'),
       labelDosageZh: document.getElementById('label-dosage-zh'),
       labelBadgeMg: document.getElementById('label-badge-mg'),
-      clickSlider: document.getElementById('click-slider'),
+
       btnMinus: document.getElementById('btn-minus'),
       btnPlus: document.getElementById('btn-plus'),
+      clickSlider: document.getElementById('click-slider'),
       quickJumpContainer: document.getElementById('quick-jump-container')
     };
 
     // =========================================================
-    // 1. Web Audio API 機械音效預載與播放引擎（OfflineAudioContext 預先合成 + 即時備援）
+    // 1. Web Audio API 機械音效預載、全域解鎖與震動回饋
     // =========================================================
+    const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
+    const OfflineCtxClass = window.OfflineAudioContext || window.webkitOfflineAudioContext;
     let audioCtx = null;
-    let audioUnlocked = false;
-    const soundBuffers = {
-      forward: null,
-      backward: null,
-      limit: null
-    };
+    const audioBuffers = { up: null, down: null, limit: null };
 
-    function getAudioContext() {
-      if (!audioCtx) {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (AudioContextClass) {
-          audioCtx = new AudioContextClass();
-        }
+    function ensureAudioContext() {
+      if (!audioCtx && AudioCtxClass) {
+        audioCtx = new AudioCtxClass();
       }
       return audioCtx;
     }
 
-    function updateAudioUnlockBanner() {
-      if (!els.audioUnlockBanner) return;
-      const isLocked = state.soundEnabled && (!audioCtx || audioCtx.state !== 'running');
-      els.audioUnlockBanner.classList.toggle('hidden', !isLocked);
+    /**
+     * 透過離線音訊環境預先合成單一機械喀喀聲緩衝
+     */
+    async function renderClickBuffer(type) {
+      if (!OfflineCtxClass) return null;
+      const sampleRate = 44100;
+      const duration = type === 'limit' ? 0.065 : 0.04;
+      const offline = new OfflineCtxClass(1, Math.floor(sampleRate * duration), sampleRate);
+
+      // 塑膠彈片瞬態雜訊（清脆喀聲）
+      const noiseLen = Math.floor(sampleRate * 0.015);
+      const noiseBuf = offline.createBuffer(1, noiseLen, sampleRate);
+      const data = noiseBuf.getChannelData(0);
+      for (let i = 0; i < noiseLen; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (sampleRate * 0.0032));
+      }
+      const noise = offline.createBufferSource();
+      noise.buffer = noiseBuf;
+
+      const filter = offline.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = type === 'up' ? 2750 : type === 'down' ? 1950 : 1200;
+      filter.Q.value = type === 'limit' ? 1.8 : 2.6;
+
+      const noiseGain = offline.createGain();
+      noiseGain.gain.setValueAtTime(type === 'limit' ? 0.8 : 0.65, 0);
+      noiseGain.gain.exponentialRampToValueAtTime(0.001, 0.015);
+
+      noise.connect(filter);
+      filter.connect(noiseGain);
+      noiseGain.connect(offline.destination);
+      noise.start(0);
+
+      // 筆身共鳴低頻主體
+      const osc = offline.createOscillator();
+      osc.type = type === 'limit' ? 'triangle' : 'sine';
+      const startFreq = type === 'up' ? 920 : type === 'down' ? 680 : 310;
+      const endFreq = type === 'limit' ? 110 : 210;
+      osc.frequency.setValueAtTime(startFreq, 0);
+      osc.frequency.exponentialRampToValueAtTime(endFreq, type === 'limit' ? 0.05 : 0.025);
+
+      const oscGain = offline.createGain();
+      oscGain.gain.setValueAtTime(type === 'limit' ? 0.52 : 0.34, 0);
+      oscGain.gain.exponentialRampToValueAtTime(0.001, type === 'limit' ? 0.055 : 0.03);
+
+      osc.connect(oscGain);
+      oscGain.connect(offline.destination);
+      osc.start(0);
+      osc.stop(duration);
+
+      return offline.startRendering();
     }
 
-    /**
-     * 使用 OfflineAudioContext 預先合成並快取所有機械音效的 AudioBuffer，
-     * 確保在顯示畫面之前音效已 100% 準備就緒，互動時零延遲播放。
-     */
     async function preloadAudioBuffers() {
       try {
-        const OfflineCtxClass = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-        if (!OfflineCtxClass) return false;
-
-        const sampleRate = 44100;
-
-        // 協助函式：在離線環境中烘焙單一機械點擊音效
-        const bakeClickSound = async (type) => {
-          const duration = 0.065;
-          const offline = new OfflineCtxClass(1, Math.ceil(sampleRate * duration), sampleRate);
-
-          // 主機械脆響振盪器
-          const osc = offline.createOscillator();
-          const gain = offline.createGain();
-          const filter = offline.createBiquadFilter();
-          filter.type = 'bandpass';
-
-          if (type === 'limit') {
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(240, 0);
-            osc.frequency.exponentialRampToValueAtTime(95, 0.055);
-            filter.frequency.setValueAtTime(600, 0);
-            gain.gain.setValueAtTime(0.32, 0);
-            gain.gain.exponentialRampToValueAtTime(0.001, 0.058);
-          } else if (type === 'backward') {
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(1150, 0);
-            osc.frequency.exponentialRampToValueAtTime(340, 0.032);
-            filter.frequency.setValueAtTime(1600, 0);
-            gain.gain.setValueAtTime(0.22, 0);
-            gain.gain.exponentialRampToValueAtTime(0.001, 0.035);
-          } else {
-            // forward 轉出清脆喀聲
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(1650, 0);
-            osc.frequency.exponentialRampToValueAtTime(480, 0.028);
-            filter.frequency.setValueAtTime(2200, 0);
-            gain.gain.setValueAtTime(0.26, 0);
-            gain.gain.exponentialRampToValueAtTime(0.001, 0.032);
-          }
-
-          osc.connect(filter);
-          filter.connect(gain);
-          gain.connect(offline.destination);
-          osc.start(0);
-          osc.stop(duration);
-
-          // 塑膠棘輪瞬態雜訊（增加擬真質感）
-          const noiseLen = Math.floor(sampleRate * 0.014);
-          const noiseBuf = offline.createBuffer(1, noiseLen, sampleRate);
-          const data = noiseBuf.getChannelData(0);
-          for (let i = 0; i < noiseLen; i++) {
-            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (noiseLen * 0.35));
-          }
-          const noiseSrc = offline.createBufferSource();
-          noiseSrc.buffer = noiseBuf;
-          const noiseFilter = offline.createBiquadFilter();
-          noiseFilter.type = 'highpass';
-          noiseFilter.frequency.value = type === 'limit' ? 500 : 1800;
-          const noiseGain = offline.createGain();
-          noiseGain.gain.value = type === 'limit' ? 0.14 : 0.18;
-
-          noiseSrc.connect(noiseFilter);
-          noiseFilter.connect(noiseGain);
-          noiseGain.connect(offline.destination);
-          noiseSrc.start(0);
-
-          return offline.startRendering();
-        };
-
-        const [fwd, bwd, lim] = await Promise.all([
-          bakeClickSound('forward'),
-          bakeClickSound('backward'),
-          bakeClickSound('limit')
+        const [up, down, limit] = await Promise.all([
+          renderClickBuffer('up'),
+          renderClickBuffer('down'),
+          renderClickBuffer('limit')
         ]);
-
-        soundBuffers.forward = fwd;
-        soundBuffers.backward = bwd;
-        soundBuffers.limit = lim;
-        return true;
-      } catch (err) {
-        return false;
+        audioBuffers.up = up;
+        audioBuffers.down = down;
+        audioBuffers.limit = limit;
+      } catch (e) {
+        // 若環境不支援 OfflineAudioContext，播放時會自動改用即時合成備援
       }
     }
 
     /**
-     * 即時備援合成音效（當離線緩衝不可用時自動接手，確保絕對有聲）
+     * 解鎖瀏覽器音訊通道（相容 Chrome / Edge / iOS Safari）
      */
-    function playRealtimeSynthClick(ctx, type) {
+    function unlockAudio(playTestClick = false) {
+      if (!AudioCtxClass) return;
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+
+      const onRunning = () => {
+        state.audioUnlocked = true;
+        els.audioUnlockBanner.classList.add('hidden');
+        if (playTestClick && state.soundEnabled) {
+          playClickSound('up');
+        }
+      };
+
+      try {
+        // 播放 1 sample 靜音緩衝以解鎖 iOS Safari
+        const silent = ctx.createBuffer(1, 1, 22050);
+        const src = ctx.createBufferSource();
+        src.buffer = silent;
+        src.connect(ctx.destination);
+        src.start(0);
+      } catch (e) {
+        // 忽略靜音解鎖例外
+      }
+
+      if (ctx.state === 'suspended') {
+        ctx.resume().then(onRunning).catch(() => {});
+      } else if (ctx.state === 'running') {
+        onRunning();
+      }
+    }
+
+    /**
+     * 即時合成備援（當預載緩衝不可用時使用）
+     */
+    function playSynthFallback(ctx, type) {
       const now = ctx.currentTime;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      osc.type = 'triangle';
-
-      if (type === 'limit') {
-        osc.frequency.setValueAtTime(240, now);
-        osc.frequency.exponentialRampToValueAtTime(95, now + 0.055);
-        gain.gain.setValueAtTime(0.28, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
-      } else if (type === 'backward') {
-        osc.frequency.setValueAtTime(1150, now);
-        osc.frequency.exponentialRampToValueAtTime(340, now + 0.032);
-        gain.gain.setValueAtTime(0.2, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.036);
-      } else {
-        osc.frequency.setValueAtTime(1650, now);
-        osc.frequency.exponentialRampToValueAtTime(480, now + 0.028);
-        gain.gain.setValueAtTime(0.24, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.034);
-      }
-
+      osc.type = type === 'limit' ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(type === 'up' ? 920 : type === 'down' ? 680 : 300, now);
+      osc.frequency.exponentialRampToValueAtTime(type === 'limit' ? 110 : 200, now + 0.03);
+      gain.gain.setValueAtTime(0.28, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start(now);
-      osc.stop(now + 0.065);
+      osc.stop(now + 0.04);
     }
 
     /**
-     * 在合法的使用者手勢中解鎖 AudioContext（含 iOS Safari 靜音緩衝解鎖）
+     * 播放機械喀喀音效
      */
-    function unlockAudioOnGesture() {
-      const ctx = getAudioContext();
-      if (!ctx) return Promise.resolve(false);
-
-      const finishUnlock = () => {
-        if (ctx.state === 'running' && !audioUnlocked) {
-          audioUnlocked = true;
-          try {
-            // 播放 1-sample 靜音緩衝以徹底解鎖 iOS Safari / 行動瀏覽器音訊通道
-            const silent = ctx.createBuffer(1, 1, 22050);
-            const src = ctx.createBufferSource();
-            src.buffer = silent;
-            src.connect(ctx.destination);
-            src.start(0);
-          } catch (err) {}
-        }
-        updateAudioUnlockBanner();
-        return ctx.state === 'running';
-      };
+    function playClickSound(type = 'up') {
+      if (!state.soundEnabled || !AudioCtxClass) return;
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
 
       if (ctx.state === 'suspended') {
-        return ctx.resume().then(finishUnlock).catch(() => {
-          updateAudioUnlockBanner();
-          return false;
-        });
+        ctx.resume().catch(() => {});
+        if (ctx.state === 'suspended') {
+          els.audioUnlockBanner.classList.remove('hidden');
+          return;
+        }
       }
-      return Promise.resolve(finishUnlock());
+
+      els.audioUnlockBanner.classList.add('hidden');
+      const buf = audioBuffers[type];
+      if (buf) {
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.connect(ctx.destination);
+        src.start(0);
+      } else {
+        playSynthFallback(ctx, type);
+      }
     }
 
-    // 全域監聽首次合法使用者互動，自動靜默解鎖音效
-    ['pointerdown', 'touchstart', 'mousedown', 'keydown', 'click'].forEach((evt) => {
+    /**
+     * 手機觸覺震動回饋
+     */
+    function triggerHaptic(type = 'click') {
+      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+        navigator.vibrate(type === 'limit' ? [18, 24, 18] : 8);
+      }
+    }
+
+    // 任意首次點擊、觸控或按鍵自動解鎖音效
+    ['pointerdown', 'touchstart', 'keydown'].forEach((evtName) => {
       window.addEventListener(
-        evt,
+        evtName,
         () => {
-          if (!audioUnlocked || (audioCtx && audioCtx.state !== 'running')) {
-            unlockAudioOnGesture();
-          }
+          if (!state.audioUnlocked) unlockAudio(false);
         },
-        { passive: true, capture: true }
+        { passive: true }
       );
     });
 
-    function playClickSound(type = 'forward') {
-      if (!state.soundEnabled) return;
-      try {
-        const ctx = getAudioContext();
-        if (!ctx) return;
-
-        const emitSound = () => {
-          const buffer = soundBuffers[type] || soundBuffers.forward;
-          if (buffer) {
-            const src = ctx.createBufferSource();
-            src.buffer = buffer;
-            src.connect(ctx.destination);
-            src.start(0);
-          } else {
-            playRealtimeSynthClick(ctx, type);
-          }
-        };
-
-        if (ctx.state === 'running') {
-          emitSound();
-          updateAudioUnlockBanner();
-        } else {
-          // 若尚未解鎖（例如首次未點擊直接滾動滾輪），嘗試喚醒；若被瀏覽器擋下則顯示提示條
-          ctx.resume().then(() => {
-            if (ctx.state === 'running') {
-              audioUnlocked = true;
-              emitSound();
-            }
-            updateAudioUnlockBanner();
-          }).catch(() => {
-            updateAudioUnlockBanner();
-          });
-        }
-      } catch (err) {
-        // 忽略瀏覽器音效播放限制
-      }
-    }
-
-    // 觸覺震動回饋（支援的行動裝置）
-    function triggerHaptic(ms = 8) {
-      if (navigator.vibrate) {
-        try {
-          navigator.vibrate(ms);
-        } catch (err) {}
-      }
-    }
-
     // =========================================================
-    // 2. 視窗數字滾輪建立（0 ～ 60 格對應實筆標記）
+    // 2. 視窗滾輪與注射筆畫面更新（完全比照實體筆刻度）
     // =========================================================
-    const DRUM_ITEM_HEIGHT = 22;
-
     function buildDrumStrip() {
-      els.drumStrip.innerHTML = '';
-      // 由上到下排列 60 -> 0，轉出時滾輪往下捲，視覺上由 0 走到 1
-      for (let i = state.maxClicks; i >= 0; i--) {
-        const row = document.createElement('div');
-        row.style.height = `${DRUM_ITEM_HEIGHT}px`;
-        row.className = 'w-full flex items-center justify-center font-extrabold text-slate-900 select-none leading-none';
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i <= MAX_CLICKS; i++) {
+        const item = document.createElement('div');
+        item.className = 'w-full flex items-center justify-center select-none';
+        item.style.height = `${DRUM_ITEM_H}px`;
 
         if (i === 0) {
-          row.innerHTML = '<span class="text-[20px]">0</span>';
-        } else if (i === 60) {
-          row.innerHTML = '<span class="text-[21px] text-purple-900">1</span>';
-        } else if (i === 1 || i === 2) {
-          // 猛健樂筆排氣標記（較粗長線）
-          row.innerHTML = '<span class="w-6 h-[3px] bg-slate-800 rounded-full"></span>';
-        } else if (i % 5 === 0) {
-          row.innerHTML = '<span class="w-6 h-[2.5px] bg-slate-800 rounded-full"></span>';
+          item.innerHTML = '<span class="text-slate-900 font-extrabold text-[22px] leading-none tracking-tight">0</span>';
+        } else if (i === 2) {
+          // 實體猛健樂筆第 2 格：排氣長線（Priming mark）
+          item.innerHTML = '<div class="w-7 h-[2.5px] bg-slate-900 rounded-full"></div>';
+        } else if (i === MAX_CLICKS) {
+          item.innerHTML = '<span class="text-slate-900 font-extrabold text-[22px] leading-none tracking-tight">1</span>';
         } else {
-          row.innerHTML = '<span class="w-3.5 h-[2px] bg-slate-600 rounded-full"></span>';
+          // 實體猛健樂筆第 1 格與 3~59 格：均勻細緻的短黑刻度線
+          item.innerHTML = '<div class="w-3.5 h-[2px] bg-slate-800 rounded-full"></div>';
         }
-        els.drumStrip.appendChild(row);
+        frag.appendChild(item);
       }
+      els.drumStrip.innerHTML = '';
+      els.drumStrip.appendChild(frag);
     }
 
-    // =========================================================
-    // 3. 響應式舞台縮放 & 依寬度自動判斷預設直向 / 橫向
-    // =========================================================
-    function resizeStage(forceAutoCheck = true) {
-      const rect = els.stageContainer.getBoundingClientRect();
-      const availW = Math.max(rect.width, 280);
-      const currentBucket = availW < VERTICAL_BREAKPOINT ? 'narrow' : 'wide';
-
-      // 當首次載入或視窗寬度跨過 680px 門檻時，自動切換預設方向
-      if (forceAutoCheck && state.lastAutoBucket !== currentBucket) {
-        state.lastAutoBucket = currentBucket;
-        state.isVertical = currentBucket === 'narrow';
-      }
-
-      if (state.isVertical) {
-        // 直向模式：增加舞台高度，將水平 920x210 注射筆逆時針旋轉 90°（紫色旋鈕朝上）
-        const targetH = Math.min(Math.max(Math.round(window.innerHeight * 0.56), 420), 560);
-        els.stageContainer.style.height = `${targetH}px`;
-
-        const scaleX = (availW - 24) / 210;
-        const scaleY = (targetH - 28) / 920;
-        const scale = Math.min(scaleX, scaleY, 1.05);
-
-        els.penScaler.style.transform = `translate(-50%, -50%) rotate(-90deg) scale(${scale.toFixed(4)})`;
-        els.orientationLabel.textContent = '直向';
-        els.gestureHint.textContent = '手指向上滑動增加格數（旋鈕向上伸出）｜向下滑動轉回';
-      } else {
-        // 橫向模式
-        const targetH = availW < 768 ? 250 : 290;
-        els.stageContainer.style.height = `${targetH}px`;
-
-        const scaleX = (availW - 32) / 920;
-        const scaleY = (targetH - 24) / 210;
-        const scale = Math.min(scaleX, scaleY, 1.05);
-
-        els.penScaler.style.transform = `translate(-50%, -50%) rotate(0deg) scale(${scale.toFixed(4)})`;
-        els.orientationLabel.textContent = '橫向';
-        els.gestureHint.textContent = '電腦：上下滾動滑鼠滾輪｜手機：上下滑動控制格數';
-      }
-    }
-
-    // =========================================================
-    // 4. 筆型規格與快速跳轉按鈕更新
-    // =========================================================
-    function updateStrengthUI() {
-      const cfg = STRENGTH_CONFIG[state.strengthMg] || STRENGTH_CONFIG[10];
-      const mgPerClick = cfg.singleMg / state.maxClicks;
+    /**
+     * 依所選筆型更新標籤、副標題、每格換算與快速跳轉按鈕
+     */
+    function applyStrengthUI() {
+      const cfg = STRENGTH_CONFIG[state.strengthKey] || STRENGTH_CONFIG['10'];
+      const perClickMg = cfg.singleMg / MAX_CLICKS;
 
       els.headerSpecSubtitle.textContent = `單劑量 ${cfg.singleMg} mg（60 格）｜整支總劑量 ${cfg.totalMg} mg（4 劑）`;
-      els.perClickHint.textContent = `每 1 格 ≈ ${mgPerClick.toFixed(2)} mg (0.01 cc)`;
+      els.perClickHint.textContent = `每 1 格 ≈ ${perClickMg.toFixed(2)} mg (0.01 cc)`;
+
       els.labelDosageZh.textContent = cfg.zhText;
       els.labelBadgeMg.textContent = `${cfg.singleMg} 毫克`;
       els.labelBadgeMg.style.backgroundColor = cfg.badgeBg;
 
-      // 重建對應對照表的快速跳轉按鈕
+      // 重建快速跳轉按鈕
       els.quickJumpContainer.innerHTML = '';
       cfg.quickJumps.forEach((item) => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.dataset.jump = String(item.clicks);
-        btn.textContent = item.label;
+        btn.dataset.targetClicks = String(item.clicks);
         btn.className =
-          'quick-jump-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer';
+          'quick-jump-btn px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700/80 text-xs font-semibold text-slate-200 transition cursor-pointer';
+        btn.textContent = item.label;
         btn.addEventListener('click', () => {
-          unlockAudioOnGesture();
-          setClicks(item.clicks, { playSound: true });
+          unlockAudio(false);
+          setClicks(item.clicks, true);
         });
         els.quickJumpContainer.appendChild(btn);
       });
 
-      renderPenState();
+      updateVisuals();
     }
 
-    // =========================================================
-    // 5. 核心渲染：同步數據、轉軸伸出位移、自轉角度與視窗滾輪
-    // =========================================================
-    function renderPenState() {
+    /**
+     * 更新數據儀表板與注射筆各層位置／旋轉狀態
+     */
+    function updateVisuals() {
+      const cfg = STRENGTH_CONFIG[state.strengthKey] || STRENGTH_CONFIG['10'];
       const c = state.clicks;
-      const ratio = c / state.maxClicks;
-      const cfg = STRENGTH_CONFIG[state.strengthMg] || STRENGTH_CONFIG[10];
-      const doseMg = cfg.singleMg * ratio;
-      const volumeMl = 0.6 * ratio;
+      const ratio = c / MAX_CLICKS;
+      const doseMg = (cfg.singleMg * c) / MAX_CLICKS;
+      const volumeMl = (0.6 * c) / MAX_CLICKS;
+      const revolutions = c / CLICKS_PER_REV;
+      const degrees = Math.round(revolutions * 360);
 
-      // 數據儀表板
+      // 1) 儀表板數字
       els.clickDisplay.textContent = String(c);
       els.clickProgress.style.width = `${(ratio * 100).toFixed(1)}%`;
       els.doseDisplay.textContent = doseMg.toFixed(2);
       els.volumeDisplay.textContent = volumeMl.toFixed(2);
       els.clickSlider.value = String(c);
+      els.angleBadge.textContent = `轉角 ${degrees}°｜${revolutions.toFixed(1)} 圈`;
 
-      // 視窗文字狀態
       if (c === 0) {
         els.windowStatusHint.textContent = '視窗顯示：0（未轉出）';
-      } else if (c === 60) {
-        els.windowStatusHint.textContent = `視窗顯示：1（滿劑 ${cfg.singleMg} mg）`;
-      } else if (c <= 2) {
-        els.windowStatusHint.textContent = '視窗顯示：排氣測試線';
+      } else if (c === 2) {
+        els.windowStatusHint.textContent = '視窗顯示：長線（第 2 格・排氣位置）';
+      } else if (c === MAX_CLICKS) {
+        els.windowStatusHint.textContent = `視窗顯示：1（滿劑量 ${cfg.singleMg} mg）`;
       } else {
         els.windowStatusHint.textContent = `視窗顯示：刻度線（第 ${c} 格）`;
       }
 
-      // 旋轉圈數與角度
-      const revs = c / state.clicksPerRev;
-      const deg = Math.round((revs * 360) % 360);
-      els.angleBadge.textContent = `轉角 ${deg}°｜${revs.toFixed(1)} 圈`;
-
       // 高亮對應的快速跳轉按鈕
-      document.querySelectorAll('.quick-jump-btn').forEach((btn) => {
-        const target = Number(btn.dataset.jump);
-        if (target === c) {
-          btn.classList.add('bg-pink-600', 'text-white', 'border-pink-400');
-          btn.classList.remove('bg-slate-800', 'text-slate-200', 'border-slate-700');
-        } else {
-          btn.classList.remove('bg-pink-600', 'text-white', 'border-pink-400');
-          btn.classList.add('bg-slate-800', 'text-slate-200', 'border-slate-700');
-        }
+      els.quickJumpContainer.querySelectorAll('.quick-jump-btn').forEach((btn) => {
+        const isMatch = Number(btn.dataset.targetClicks) === c;
+        btn.classList.toggle('border-pink-500', isMatch);
+        btn.classList.toggle('bg-pink-600/20', isMatch);
+        btn.classList.toggle('text-pink-200', isMatch);
       });
 
-      // 內建高擬真筆動畫
-      const maxExtendPx = 155;
-      const extendX = ratio * maxExtendPx;
-      els.builtinShaftGroup.style.transform = `translateX(${extendX.toFixed(1)}px)`;
+      // 2) 轉軸伸出位移 + 螺旋溝槽／刻度／防滑稜線完全同步自轉
+      const extendPx = ratio * MAX_EXTEND_PX;
+      els.shaftGroup.style.transform = `translateX(${extendPx.toFixed(2)}px)`;
+      if (els.penShadow) {
+        els.penShadow.style.width = `${(668 + extendPx).toFixed(1)}px`;
+      }
 
-      // 模擬圓柱自轉（上下循環平移刻度與按鈕稜線）
-      const rotShift = (c * 11) % 66;
-      els.builtinShaftTicks.style.transform = `translateY(${rotShift}px)`;
-      els.builtinKnobRibs.style.transform = `translateY(${(c * 7) % 48}px)`;
+      // 每 1 格垂直捲動，同步驅動螺旋溝槽、刻度與紫色旋鈕防滑壓紋
+      const tickOffset = (c * 8.5) % 85;
+      els.shaftTicks.style.transform = `translateY(${tickOffset.toFixed(1)}px)`;
 
-      // 轉軸上的 0 字標記隨旋轉角度淡入淡出並上下移動
-      const rad = (deg * Math.PI) / 180;
-      const zeroOffsetY = Math.sin(rad) * 26;
-      const zeroOpacity = Math.max(0, Math.cos(rad));
-      els.builtinShaftZero.style.transform = `translateY(calc(-50% + ${zeroOffsetY.toFixed(1)}px))`;
-      els.builtinShaftZero.style.opacity = (zeroOpacity * 0.85).toFixed(2);
+      if (els.shaftBody) {
+        const spiralY = (c * 8.5) % 140;
+        els.shaftBody.style.backgroundPosition = `0px 0px, 0px ${spiralY.toFixed(1)}px`;
+      }
 
-      // 視窗數字滾輪位移（index 60 為 0 格，index 0 為 60 格）
-      const itemIndexFromTop = state.maxClicks - c;
-      const drumCenterOffset = 62 / 2 - DRUM_ITEM_HEIGHT / 2;
-      const drumTranslateY = drumCenterOffset - itemIndexFromTop * DRUM_ITEM_HEIGHT;
-      els.drumStrip.style.transform = `translateY(${drumTranslateY}px)`;
+      const ribOffset = (c * 14) % 140;
+      els.knobRibs.style.transform = `translateY(${ribOffset}px)`;
+
+      // 轉軸尾端「└ 0」標記隨旋轉角度呈現真實圓柱立體位移與淡出淡入
+      const rad = revolutions * Math.PI * 2;
+      const zeroY = Math.sin(rad) * 24;
+      const zeroVis = Math.max(0, Math.cos(rad));
+      els.shaftZero.style.transform = `translateY(calc(-50% + ${zeroY.toFixed(1)}px)) scaleY(${(0.5 + 0.5 * zeroVis).toFixed(2)})`;
+      els.shaftZero.style.opacity = (zeroVis * 0.9).toFixed(2);
+
+      // 3) 視窗數字滾輪位置（視窗高 62px，中心 31px；每項高 22px，中心 11px -> 基準位移 20px）
+      const drumY = 20 - c * DRUM_ITEM_H;
+      els.drumStrip.style.transform = `translateY(${drumY}px)`;
     }
 
-    // 設定格數並觸發音效與震動
-    function setClicks(nextClicks, { playSound = true } = {}) {
-      const clamped = Math.max(0, Math.min(state.maxClicks, Math.round(nextClicks)));
-      if (clamped === state.clicks) {
-        if (playSound && (nextClicks < 0 || nextClicks > state.maxClicks)) {
+    /**
+     * 設定目標格數並觸發音效與震動
+     */
+    function setClicks(nextClicks, playSound = true) {
+      const clamped = Math.max(0, Math.min(MAX_CLICKS, Math.round(nextClicks)));
+      const prev = state.clicks;
+
+      if (clamped === prev) {
+        if (playSound && (nextClicks < 0 || nextClicks > MAX_CLICKS)) {
           playClickSound('limit');
-          triggerHaptic(18);
+          triggerHaptic('limit');
         }
         return;
       }
 
-      const direction = clamped > state.clicks ? 'forward' : 'backward';
       state.clicks = clamped;
-      renderPenState();
+      updateVisuals();
 
       if (playSound) {
-        if (clamped === 0 || clamped === state.maxClicks) {
+        if (clamped === 0 || clamped === MAX_CLICKS) {
           playClickSound('limit');
-          triggerHaptic(16);
+          triggerHaptic('limit');
+        } else if (clamped > prev) {
+          playClickSound('up');
+          triggerHaptic('click');
         } else {
-          playClickSound(direction);
-          triggerHaptic(8);
+          playClickSound('down');
+          triggerHaptic('click');
         }
       }
     }
 
     function stepClicks(delta) {
-      if (delta === 0) return;
-      setClicks(state.clicks + delta, { playSound: true });
+      setClicks(state.clicks + delta, true);
     }
 
     // =========================================================
-    // 6. 互動事件：滑鼠滾輪 & 手機上下滑動
+    // 3. 自動判斷直／橫向與等比響應式縮放
     // =========================================================
-    els.stageContainer.addEventListener(
-      'wheel',
-      (e) => {
-        e.preventDefault();
-        unlockAudioOnGesture();
-        // 向上滾動增加格數，向下滾動減少格數
-        state.wheelAccumulator += -e.deltaY;
-        const threshold = 28;
-        while (Math.abs(state.wheelAccumulator) >= threshold) {
-          const dir = state.wheelAccumulator > 0 ? 1 : -1;
-          stepClicks(dir);
-          state.wheelAccumulator -= dir * threshold;
-        }
-      },
-      { passive: false }
-    );
+    function updateOrientationFromWidth() {
+      const containerW = els.stageContainer.clientWidth || window.innerWidth;
+      const autoVertical = containerW < VERTICAL_BREAKPOINT;
 
-    els.stageContainer.addEventListener(
-      'touchstart',
-      (e) => {
-        if (e.touches.length !== 1) return;
-        unlockAudioOnGesture();
-        state.lastTouchY = e.touches[0].clientY;
-        state.touchAccumulator = 0;
-      },
-      { passive: true }
-    );
-
-    els.stageContainer.addEventListener(
-      'touchmove',
-      (e) => {
-        if (e.touches.length !== 1 || state.lastTouchY === null) return;
-        e.preventDefault();
-        const currentY = e.touches[0].clientY;
-        const dy = state.lastTouchY - currentY; // 手指往上滑為正（增加格數）
-        state.lastTouchY = currentY;
-        state.touchAccumulator += dy;
-
-        const pxPerClick = 11;
-        while (Math.abs(state.touchAccumulator) >= pxPerClick) {
-          const dir = state.touchAccumulator > 0 ? 1 : -1;
-          stepClicks(dir);
-          state.touchAccumulator -= dir * pxPerClick;
-        }
-      },
-      { passive: false }
-    );
-
-    els.stageContainer.addEventListener('touchend', () => {
-      state.lastTouchY = null;
-      state.touchAccumulator = 0;
-    });
-
-    // 鍵盤上下方向鍵支援
-    window.addEventListener('keydown', (e) => {
-      if (e.target && ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
-      if (e.key === 'ArrowUp' || e.key === 'ArrowRight') {
-        e.preventDefault();
-        unlockAudioOnGesture();
-        stepClicks(1);
-      } else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') {
-        e.preventDefault();
-        unlockAudioOnGesture();
-        stepClicks(-1);
+      // 當跨過 680px 斷點時自動重設為跟隨寬度
+      if (state.lastWidthIsVertical !== null && state.lastWidthIsVertical !== autoVertical) {
+        state.manualOrientation = null;
       }
-    });
+      state.lastWidthIsVertical = autoVertical;
 
-    // 頂部控制與底部滑桿事件
-    els.penStrength.addEventListener('change', (e) => {
-      state.strengthMg = Number(e.target.value);
-      updateStrengthUI();
-    });
+      state.isVertical = state.manualOrientation !== null ? state.manualOrientation : autoVertical;
+      els.orientationLabel.textContent = state.isVertical ? '直向' : '橫向';
+      els.gestureHint.textContent = state.isVertical
+        ? '上下滑動（或滾輪）控制格數，上滑轉出 ↑'
+        : '電腦：上下滾動滑鼠滾輪｜手機：上下滑動控制格數';
+    }
 
-    els.orientationToggle.addEventListener('click', () => {
-      state.isVertical = !state.isVertical;
-      resizeStage(false);
-    });
+    function resizeStage() {
+      updateOrientationFromWidth();
 
-    els.soundToggle.addEventListener('click', () => {
-      unlockAudioOnGesture();
-      state.soundEnabled = !state.soundEnabled;
-      els.soundIcon.textContent = state.soundEnabled ? '🔊' : '🔇';
-      els.soundLabel.textContent = state.soundEnabled ? '音效開' : '音效關';
-      if (state.soundEnabled) {
-        playClickSound('forward');
+      // 依方向動態調整舞台高度
+      if (state.isVertical) {
+        const targetH = Math.min(540, Math.max(410, Math.round(window.innerHeight * 0.52)));
+        els.stageContainer.style.height = `${targetH}px`;
+      } else {
+        els.stageContainer.style.height = window.innerWidth >= 640 ? '300px' : '260px';
       }
-      updateAudioUnlockBanner();
-    });
 
-    if (els.audioUnlockBanner) {
-      els.audioUnlockBanner.addEventListener('click', () => {
-        unlockAudioOnGesture().then((ok) => {
-          if (ok) playClickSound('forward');
-        });
+      const w = els.stageContainer.clientWidth || 320;
+      const h = els.stageContainer.clientHeight || 260;
+      const pad = 28;
+
+      let scale = 1;
+      if (state.isVertical) {
+        scale = Math.min((h - pad) / 920, (w - pad) / 210, 1.05);
+      } else {
+        scale = Math.min((w - pad) / 920, (h - pad) / 210, 1.05);
+      }
+
+      const rot = state.isVertical ? -90 : 0;
+      els.penScaler.style.transform = `translate(-50%, -50%) rotate(${rot}deg) scale(${scale.toFixed(4)})`;
+    }
+
+    // =========================================================
+    // 4. 事件綁定（滑鼠滾輪、手機上下滑動、按鈕、滑桿、鍵盤）
+    // =========================================================
+    function bindEvents() {
+      // 滑鼠滾輪控制（向上滾增加、向下滾減少）
+      els.stageContainer.addEventListener(
+        'wheel',
+        (e) => {
+          e.preventDefault();
+          const threshold = 24;
+          state.wheelAccum += -e.deltaY;
+          const steps = Math.trunc(state.wheelAccum / threshold);
+          if (steps !== 0) {
+            state.wheelAccum -= steps * threshold;
+            const stepDir = steps > 0 ? 1 : -1;
+            const count = Math.min(Math.abs(steps), 5);
+            for (let i = 0; i < count; i++) {
+              stepClicks(stepDir);
+            }
+          }
+        },
+        { passive: false }
+      );
+
+      // 手機觸控上下滑動控制（向上滑增加、向下滑減少）
+      els.stageContainer.addEventListener(
+        'touchstart',
+        (e) => {
+          if (e.touches.length !== 1) return;
+          unlockAudio(false);
+          state.touchActive = true;
+          state.touchLastY = e.touches[0].clientY;
+          state.touchAccum = 0;
+        },
+        { passive: true }
+      );
+
+      els.stageContainer.addEventListener(
+        'touchmove',
+        (e) => {
+          if (!state.touchActive || e.touches.length !== 1) return;
+          e.preventDefault();
+          const curY = e.touches[0].clientY;
+          const dy = state.touchLastY - curY; // 往上滑為正
+          state.touchLastY = curY;
+          state.touchAccum += dy;
+
+          const pxPerClick = 11;
+          const steps = Math.trunc(state.touchAccum / pxPerClick);
+          if (steps !== 0) {
+            state.touchAccum -= steps * pxPerClick;
+            const stepDir = steps > 0 ? 1 : -1;
+            const count = Math.min(Math.abs(steps), 4);
+            for (let i = 0; i < count; i++) {
+              stepClicks(stepDir);
+            }
+          }
+        },
+        { passive: false }
+      );
+
+      const endTouch = () => {
+        state.touchActive = false;
+        state.touchAccum = 0;
+      };
+      els.stageContainer.addEventListener('touchend', endTouch, { passive: true });
+      els.stageContainer.addEventListener('touchcancel', endTouch, { passive: true });
+
+      // 滑鼠拖曳上下控制（桌面無滾輪時也可用）
+      let mouseDragging = false;
+      let mouseLastY = 0;
+      let mouseAccum = 0;
+
+      els.stageContainer.addEventListener('mousedown', (e) => {
+        unlockAudio(false);
+        mouseDragging = true;
+        mouseLastY = e.clientY;
+        mouseAccum = 0;
       });
+      window.addEventListener('mousemove', (e) => {
+        if (!mouseDragging) return;
+        const dy = mouseLastY - e.clientY;
+        mouseLastY = e.clientY;
+        mouseAccum += dy;
+        const steps = Math.trunc(mouseAccum / 12);
+        if (steps !== 0) {
+          mouseAccum -= steps * 12;
+          stepClicks(steps > 0 ? 1 : -1);
+        }
+      });
+      window.addEventListener('mouseup', () => {
+        mouseDragging = false;
+      });
+
+      // 滑桿與 +/- 按鈕
+      els.clickSlider.addEventListener('input', (e) => {
+        unlockAudio(false);
+        setClicks(Number(e.target.value), true);
+      });
+      els.btnMinus.addEventListener('click', () => {
+        unlockAudio(false);
+        stepClicks(-1);
+      });
+      els.btnPlus.addEventListener('click', () => {
+        unlockAudio(false);
+        stepClicks(1);
+      });
+
+      // 鍵盤方向鍵支援
+      window.addEventListener('keydown', (e) => {
+        if (e.target && ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+        if (e.key === 'ArrowUp' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          stepClicks(1);
+        } else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          stepClicks(-1);
+        }
+      });
+
+      // 規格切換
+      els.penStrength.addEventListener('change', (e) => {
+        state.strengthKey = e.target.value;
+        applyStrengthUI();
+      });
+
+      // 手動切換直／橫向
+      els.orientationToggle.addEventListener('click', () => {
+        state.manualOrientation = !state.isVertical;
+        resizeStage();
+      });
+
+      // 音效開關
+      els.soundToggle.addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        els.soundIcon.textContent = state.soundEnabled ? '🔊' : '🔇';
+        els.soundLabel.textContent = state.soundEnabled ? '音效開' : '音效關';
+        if (state.soundEnabled) {
+          unlockAudio(true);
+        } else {
+          els.audioUnlockBanner.classList.add('hidden');
+        }
+      });
+
+      // 點擊音效解鎖橫幅
+      els.audioUnlockBanner.addEventListener('click', () => {
+        unlockAudio(true);
+      });
+
+      // 視窗縮放監聽
+      window.addEventListener('resize', resizeStage);
     }
 
-    els.clickSlider.addEventListener('input', (e) => {
-      unlockAudioOnGesture();
-      setClicks(Number(e.target.value), { playSound: true });
-    });
-
-    els.btnMinus.addEventListener('click', () => {
-      unlockAudioOnGesture();
-      stepClicks(-1);
-    });
-
-    els.btnPlus.addEventListener('click', () => {
-      unlockAudioOnGesture();
-      stepClicks(1);
-    });
-
     // =========================================================
-    // 7. 全資源預載啟動流程（所有字型、圖片、音效、排版完成後才顯示畫面）
+    // 5. 全資源預載流程（確認全部就緒後才顯示主畫面）
     // =========================================================
-    window.addEventListener('resize', () => resizeStage(true));
+    function setPreloaderProgress(percent, stepLabel, statusText) {
+      els.preloaderBar.style.width = `${percent}%`;
+      els.preloaderPercent.textContent = `${percent}%`;
+      els.preloaderStepLabel.textContent = stepLabel;
+      els.preloaderStatus.textContent = statusText;
+    }
 
-    async function bootstrapApp() {
-      const preloader = document.getElementById('app-preloader');
-      const bar = document.getElementById('preloader-bar');
-      const pct = document.getElementById('preloader-percent');
-      const status = document.getElementById('preloader-status');
-      const stepLabel = document.getElementById('preloader-step-label');
+    function markCheckDone(el, text = '完成 ✓') {
+      el.textContent = text;
+      el.classList.remove('text-slate-500');
+      el.classList.add('text-emerald-400');
+    }
 
-      const checkFonts = document.getElementById('check-fonts');
-      const checkImages = document.getElementById('check-images');
-      const checkAudio = document.getElementById('check-audio');
-      const checkStage = document.getElementById('check-stage');
-
-      const setProgress = (percent, stepText, statusText) => {
-        if (bar) bar.style.width = `${percent}%`;
-        if (pct) pct.textContent = `${percent}%`;
-        if (stepLabel && stepText) stepLabel.textContent = stepText;
-        if (status && statusText) status.textContent = statusText;
-      };
-
-      const markDone = (el, text = '完成 ✓') => {
-        if (!el) return;
-        el.textContent = text;
-        el.classList.remove('text-slate-500');
-        el.classList.add('text-emerald-400');
-      };
-
-      const withTimeout = (promise, ms = 4000) =>
-        Promise.race([promise, new Promise((resolve) => setTimeout(resolve, ms))]);
-
+    async function bootApp() {
       try {
-        // 步驟 1：等待所有網頁字型與樣式表載入完成
-        setProgress(20, '步驟 1 / 4', '正在載入字型與介面樣式...');
+        // 步驟 1：等待字型就緒（最多等待 2 秒避免離線環境卡住）
+        setPreloaderProgress(25, '載入字型', '正在確認字型與介面樣式...');
         if (document.fonts && document.fonts.ready) {
-          await withTimeout(document.fonts.ready, 3500);
+          await Promise.race([
+            document.fonts.ready,
+            new Promise((resolve) => setTimeout(resolve, 2000))
+          ]);
         }
-        markDone(checkFonts);
+        markCheckDone(els.checkFonts);
 
-        // 步驟 2：等待頁面上所有已指定 src 的圖片載入並解碼完成
-        setProgress(48, '步驟 2 / 4', '正在預載並解碼所有圖片素材...');
-        if (checkImages) checkImages.textContent = '載入中...';
-        const imgNodes = Array.from(document.querySelectorAll('img')).filter(
-          (img) => img.getAttribute('src') && img.getAttribute('src').trim() !== ''
-        );
-        if (imgNodes.length > 0) {
-          await withTimeout(
-            Promise.all(
-              imgNodes.map((img) => {
-                if (img.complete) {
-                  return typeof img.decode === 'function' ? img.decode().catch(() => {}) : Promise.resolve();
-                }
-                return new Promise((resolve) => {
-                  const done = () => {
-                    if (typeof img.decode === 'function') {
-                      img.decode().catch(() => {}).finally(resolve);
-                    } else {
-                      resolve();
-                    }
-                  };
-                  img.addEventListener('load', done, { once: true });
-                  img.addEventListener('error', resolve, { once: true });
-                });
-              })
-            ),
-            4000
-          );
-        }
-        markDone(checkImages);
+        // 步驟 2：預先合成並快取機械音效緩衝
+        setPreloaderProgress(60, '預載音效', '正在預先合成機械喀喀音效...');
+        await preloadAudioBuffers();
+        markCheckDone(els.checkAudio);
 
-        // 步驟 3：預先合成並快取所有機械音效 AudioBuffer
-        setProgress(76, '步驟 3 / 4', '正在預載機械喀喀音效緩衝...');
-        if (checkAudio) checkAudio.textContent = '合成中...';
-        await withTimeout(preloadAudioBuffers(), 3000);
-        markDone(checkAudio);
-
-        // 步驟 4：建立數字滾輪、套用 10mg 規格與計算直／橫向首幀尺寸
-        setProgress(92, '步驟 4 / 4', '正在準備注射筆互動舞台...');
-        if (checkStage) checkStage.textContent = '排版中...';
+        // 步驟 3：建立視窗滾輪、套用預設 10mg 規格與自動直／橫向排版
+        setPreloaderProgress(90, '排版就緒', '正在初始化注射筆互動舞台...');
         buildDrumStrip();
-        updateStrengthUI();
-        resizeStage(true);
+        applyStrengthUI();
+        bindEvents();
+        resizeStage();
 
-        // 等待瀏覽器完成兩次畫面重繪（確保排版與縮放座標 100% 穩定）
-        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-        markDone(checkStage);
-        setProgress(100, '全部就緒', '所有音效、圖片與字型已載入完成！');
+        // 等待兩個動畫幀確認首幀繪製完成
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        markCheckDone(els.checkStage);
+        setPreloaderProgress(100, '載入完成', '所有資源已就緒！');
+
+        // 平滑淡出遮罩並顯示主畫面
+        setTimeout(() => {
+          document.body.classList.remove('overflow-hidden');
+          document.querySelectorAll('.app-reveal').forEach((el) => el.classList.add('is-ready'));
+          els.preloader.style.opacity = '0';
+          els.preloader.style.pointerEvents = 'none';
+          setTimeout(() => {
+            els.preloader.remove();
+            resizeStage();
+          }, 500);
+        }, 180);
       } catch (err) {
-        // 容錯保護：確保即使發生異常也能完成初始化並顯示主畫面
-        buildDrumStrip();
-        updateStrengthUI();
-        resizeStage(true);
-      }
-
-      // 短暫展示 100% 完成狀態後，平滑淡出載入遮罩並顯示主內容
-      setTimeout(() => {
-        document.querySelectorAll('.app-reveal').forEach((el) => el.classList.add('is-ready'));
+        // 異常保護：即使發生錯誤也確保移除遮罩
         document.body.classList.remove('overflow-hidden');
-        if (preloader) {
-          preloader.classList.add('opacity-0', 'pointer-events-none');
-          setTimeout(() => preloader.remove(), 520);
-        }
-      }, 220);
+        document.querySelectorAll('.app-reveal').forEach((el) => el.classList.add('is-ready'));
+        if (els.preloader) els.preloader.remove();
+      }
     }
 
-    // 等待整個文件與外部資源觸發 load 事件後再啟動預載檢查
-    if (document.readyState === 'complete') {
-      bootstrapApp();
-    } else {
-      window.addEventListener('load', bootstrapApp, { once: true });
-    }
+    window.addEventListener('load', bootApp);
   </script>
 </body>
 </html>
