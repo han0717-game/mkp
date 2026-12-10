@@ -327,14 +327,14 @@
         <span id="angle-badge" class="text-[11px] font-mono text-slate-400 bg-slate-800/80 px-2.5 py-0.5 rounded-full">轉角 0°｜0.0 圈</span>
       </div>
 
-      <!-- 自訂圖片上傳時的局部載入遮罩 -->
-      <div id="stage-loading-overlay" class="hidden absolute inset-0 z-30 bg-slate-950/80 backdrop-blur-sm flex flex-col items-center justify-center gap-2.5">
-        <svg class="w-7 h-7 text-purple-400 animate-spin" fill="none" viewBox="0 0 24 24">
-          <circle class="opacity-20" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
-          <path class="opacity-95" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
-        </svg>
-        <p class="text-xs font-medium text-slate-200">正在載入並解碼自訂圖片素材...</p>
-      </div>
+      <!-- 瀏覽器自動播放限制提示（當使用者未點擊直接滾輪且音效被鎖定時顯示） -->
+      <button
+        id="audio-unlock-banner"
+        type="button"
+        class="hidden w-full px-4 py-2 bg-amber-500/15 hover:bg-amber-500/25 border-b border-amber-500/30 text-amber-200 text-xs font-medium flex items-center justify-center gap-2 transition cursor-pointer"
+      >
+        <span>🔊 瀏覽器安全限制：請點擊此處或畫面任意處以啟用機械「喀喀」音效</span>
+      </button>
 
       <!-- 互動感應區 -->
       <div id="stage-container" class="relative w-full h-[260px] sm:h-[300px] overflow-hidden cursor-ns-resize">
@@ -435,22 +435,6 @@
               </div>
             </div>
           </div>
-
-          <!-- ========== 模式 B：自訂去背圖片素材模式 ========== -->
-          <div id="custom-pen" class="hidden relative w-full h-full">
-            <!-- 底層：自訂轉軸圖片 / Sprite Sheet -->
-            <div
-              id="custom-shaft-layer"
-              class="absolute top-[40px] left-[360px] w-[360px] h-[130px] bg-no-repeat will-change-transform"
-              style="background-size: contain; background-position: center;"
-            ></div>
-            <!-- 上層：自訂挖空視窗筆身 PNG -->
-            <img
-              id="custom-body-layer"
-              alt="自訂猛健樂筆身"
-              class="absolute top-[25px] left-[32px] w-[670px] h-[160px] object-contain pointer-events-none select-none"
-            />
-          </div>
         </div>
       </div>
 
@@ -465,67 +449,6 @@
 
         <!-- 依筆型自動切換的快速跳轉按鈕 -->
         <div id="quick-jump-container" class="flex flex-wrap items-center justify-center gap-2"></div>
-      </div>
-    </section>
-
-    <!-- 可折疊面板：套用自訂去背圖片素材 -->
-    <section style="display: none;" class="bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden">
-      <button id="toggle-custom-panel" type="button" class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-800/50 transition cursor-pointer">
-        <div class="flex items-center gap-2.5">
-          <span class="px-2 py-0.5 text-[11px] font-bold rounded-md bg-purple-600/30 text-purple-300 border border-purple-500/30">素材工具</span>
-          <span class="text-sm font-semibold text-slate-200">套用您生成的去背圖片素材（挖空筆身 PNG ＋ 12 角度轉軸）</span>
-        </div>
-        <svg id="panel-chevron" class="w-5 h-5 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-        </svg>
-      </button>
-
-      <div id="custom-panel-body" class="hidden px-4 pb-5 pt-2 border-t border-slate-800/80 space-y-4">
-        <!-- 顯示模式切換 -->
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="mode-builtin-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-purple-600 text-white cursor-pointer">內建高擬真模式</button>
-          <button id="mode-custom-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 cursor-pointer">自訂圖片素材模式</button>
-        </div>
-
-        <!-- 上傳欄位 -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <label class="block p-3 rounded-xl bg-slate-950/70 border border-slate-800 hover:border-purple-500/60 transition cursor-pointer">
-            <span class="block text-xs font-semibold text-slate-300 mb-1.5">1. 上傳「挖空視窗筆身」去背 PNG</span>
-            <input id="upload-body" type="file" accept="image/*" class="block w-full text-xs text-slate-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-800 file:text-slate-200 hover:file:bg-slate-700 cursor-pointer" />
-          </label>
-
-          <label class="block p-3 rounded-xl bg-slate-950/70 border border-slate-800 hover:border-purple-500/60 transition cursor-pointer">
-            <span class="block text-xs font-semibold text-slate-300 mb-1.5">2. 上傳「轉軸」單圖或 12 角度 Sprite Sheet</span>
-            <input id="upload-shaft" type="file" accept="image/*" class="block w-full text-xs text-slate-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-800 file:text-slate-200 hover:file:bg-slate-700 cursor-pointer" />
-          </label>
-        </div>
-
-        <!-- 參數微調 -->
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
-          <div class="space-y-1">
-            <label for="shaft-type" class="text-slate-400 font-medium">轉軸圖片格式</label>
-            <select id="shaft-type" class="w-full bg-slate-800 text-slate-200 px-2.5 py-2 rounded-xl border border-slate-700">
-              <option value="single">單張轉軸圖</option>
-              <option value="grid3x4">12 角度圖（3欄 × 4列）</option>
-              <option value="grid4x3">12 角度圖（4欄 × 3列）</option>
-            </select>
-          </div>
-
-          <div class="space-y-1">
-            <label for="custom-travel" class="text-slate-400 font-medium">最大伸出距離：<span id="val-travel">185</span>px</label>
-            <input id="custom-travel" type="range" min="60" max="280" value="185" class="w-full accent-purple-500" />
-          </div>
-
-          <div class="space-y-1">
-            <label for="custom-offset-y" class="text-slate-400 font-medium">轉軸垂直微調：<span id="val-offset-y">0</span>px</label>
-            <input id="custom-offset-y" type="range" min="-60" max="60" value="0" class="w-full accent-purple-500" />
-          </div>
-
-          <div class="space-y-1">
-            <label for="clicks-per-rev" class="text-slate-400 font-medium">每轉一圈格數：<span id="val-cpr">15</span>格</label>
-            <input id="clicks-per-rev" type="range" min="8" max="30" value="15" class="w-full accent-purple-500" />
-          </div>
-        </div>
       </div>
     </section>
 
@@ -591,20 +514,12 @@
       maxClicks: 60,
       strengthMg: 10, // 預設 10mg（總劑量 40mg）
       soundEnabled: true,
-      renderMode: 'builtin', // 'builtin' | 'custom'
       isVertical: false,
       lastAutoBucket: null,
       wheelAccumulator: 0,
       touchAccumulator: 0,
       lastTouchY: null,
-      clicksPerRev: 15,
-      custom: {
-        bodyUrl: '',
-        shaftUrl: '',
-        shaftType: 'single',
-        maxTravel: 185,
-        offsetY: 0
-      }
+      clicksPerRev: 15
     };
 
     // DOM 參照
@@ -624,8 +539,8 @@
       windowStatusHint: document.getElementById('window-status-hint'),
       gestureHint: document.getElementById('gesture-hint'),
       angleBadge: document.getElementById('angle-badge'),
+      audioUnlockBanner: document.getElementById('audio-unlock-banner'),
       stageContainer: document.getElementById('stage-container'),
-      stageLoadingOverlay: document.getElementById('stage-loading-overlay'),
       penScaler: document.getElementById('pen-scaler'),
       builtinPen: document.getElementById('builtin-pen'),
       builtinShaftGroup: document.getElementById('builtin-shaft-group'),
@@ -635,38 +550,38 @@
       drumStrip: document.getElementById('drum-strip'),
       labelDosageZh: document.getElementById('label-dosage-zh'),
       labelBadgeMg: document.getElementById('label-badge-mg'),
-      customPen: document.getElementById('custom-pen'),
-      customBodyLayer: document.getElementById('custom-body-layer'),
-      customShaftLayer: document.getElementById('custom-shaft-layer'),
       clickSlider: document.getElementById('click-slider'),
       btnMinus: document.getElementById('btn-minus'),
       btnPlus: document.getElementById('btn-plus'),
-      quickJumpContainer: document.getElementById('quick-jump-container'),
-      toggleCustomPanel: document.getElementById('toggle-custom-panel'),
-      customPanelBody: document.getElementById('custom-panel-body'),
-      panelChevron: document.getElementById('panel-chevron'),
-      modeBuiltinBtn: document.getElementById('mode-builtin-btn'),
-      modeCustomBtn: document.getElementById('mode-custom-btn'),
-      uploadBody: document.getElementById('upload-body'),
-      uploadShaft: document.getElementById('upload-shaft'),
-      shaftType: document.getElementById('shaft-type'),
-      customTravel: document.getElementById('custom-travel'),
-      customOffsetY: document.getElementById('custom-offset-y'),
-      clicksPerRev: document.getElementById('clicks-per-rev'),
-      valTravel: document.getElementById('val-travel'),
-      valOffsetY: document.getElementById('val-offset-y'),
-      valCpr: document.getElementById('val-cpr')
+      quickJumpContainer: document.getElementById('quick-jump-container')
     };
 
     // =========================================================
-    // 1. Web Audio API 機械音效預載與播放引擎（OfflineAudioContext 預先合成）
+    // 1. Web Audio API 機械音效預載與播放引擎（OfflineAudioContext 預先合成 + 即時備援）
     // =========================================================
     let audioCtx = null;
+    let audioUnlocked = false;
     const soundBuffers = {
       forward: null,
       backward: null,
       limit: null
     };
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      return audioCtx;
+    }
+
+    function updateAudioUnlockBanner() {
+      if (!els.audioUnlockBanner) return;
+      const isLocked = state.soundEnabled && (!audioCtx || audioCtx.state !== 'running');
+      els.audioUnlockBanner.classList.toggle('hidden', !isLocked);
+    }
 
     /**
      * 使用 OfflineAudioContext 預先合成並快取所有機械音效的 AudioBuffer，
@@ -674,15 +589,8 @@
      */
     async function preloadAudioBuffers() {
       try {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         const OfflineCtxClass = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-        if (!AudioContextClass) return false;
-
-        if (!audioCtx) {
-          audioCtx = new AudioContextClass();
-        }
-
-        if (!OfflineCtxClass) return true;
+        if (!OfflineCtxClass) return false;
 
         const sampleRate = 44100;
 
@@ -765,26 +673,116 @@
       }
     }
 
-    function unlockAudioOnGesture() {
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(() => {});
+    /**
+     * 即時備援合成音效（當離線緩衝不可用時自動接手，確保絕對有聲）
+     */
+    function playRealtimeSynthClick(ctx, type) {
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+
+      if (type === 'limit') {
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.exponentialRampToValueAtTime(95, now + 0.055);
+        gain.gain.setValueAtTime(0.28, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+      } else if (type === 'backward') {
+        osc.frequency.setValueAtTime(1150, now);
+        osc.frequency.exponentialRampToValueAtTime(340, now + 0.032);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.036);
+      } else {
+        osc.frequency.setValueAtTime(1650, now);
+        osc.frequency.exponentialRampToValueAtTime(480, now + 0.028);
+        gain.gain.setValueAtTime(0.24, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.034);
       }
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.065);
     }
+
+    /**
+     * 在合法的使用者手勢中解鎖 AudioContext（含 iOS Safari 靜音緩衝解鎖）
+     */
+    function unlockAudioOnGesture() {
+      const ctx = getAudioContext();
+      if (!ctx) return Promise.resolve(false);
+
+      const finishUnlock = () => {
+        if (ctx.state === 'running' && !audioUnlocked) {
+          audioUnlocked = true;
+          try {
+            // 播放 1-sample 靜音緩衝以徹底解鎖 iOS Safari / 行動瀏覽器音訊通道
+            const silent = ctx.createBuffer(1, 1, 22050);
+            const src = ctx.createBufferSource();
+            src.buffer = silent;
+            src.connect(ctx.destination);
+            src.start(0);
+          } catch (err) {}
+        }
+        updateAudioUnlockBanner();
+        return ctx.state === 'running';
+      };
+
+      if (ctx.state === 'suspended') {
+        return ctx.resume().then(finishUnlock).catch(() => {
+          updateAudioUnlockBanner();
+          return false;
+        });
+      }
+      return Promise.resolve(finishUnlock());
+    }
+
+    // 全域監聽首次合法使用者互動，自動靜默解鎖音效
+    ['pointerdown', 'touchstart', 'mousedown', 'keydown', 'click'].forEach((evt) => {
+      window.addEventListener(
+        evt,
+        () => {
+          if (!audioUnlocked || (audioCtx && audioCtx.state !== 'running')) {
+            unlockAudioOnGesture();
+          }
+        },
+        { passive: true, capture: true }
+      );
+    });
 
     function playClickSound(type = 'forward') {
       if (!state.soundEnabled) return;
       try {
-        if (!audioCtx) return;
-        if (audioCtx.state === 'suspended') {
-          audioCtx.resume().catch(() => {});
-        }
-        const buffer = soundBuffers[type] || soundBuffers.forward;
-        if (!buffer) return;
+        const ctx = getAudioContext();
+        if (!ctx) return;
 
-        const src = audioCtx.createBufferSource();
-        src.buffer = buffer;
-        src.connect(audioCtx.destination);
-        src.start(0);
+        const emitSound = () => {
+          const buffer = soundBuffers[type] || soundBuffers.forward;
+          if (buffer) {
+            const src = ctx.createBufferSource();
+            src.buffer = buffer;
+            src.connect(ctx.destination);
+            src.start(0);
+          } else {
+            playRealtimeSynthClick(ctx, type);
+          }
+        };
+
+        if (ctx.state === 'running') {
+          emitSound();
+          updateAudioUnlockBanner();
+        } else {
+          // 若尚未解鎖（例如首次未點擊直接滾動滾輪），嘗試喚醒；若被瀏覽器擋下則顯示提示條
+          ctx.resume().then(() => {
+            if (ctx.state === 'running') {
+              audioUnlocked = true;
+              emitSound();
+            }
+            updateAudioUnlockBanner();
+          }).catch(() => {
+            updateAudioUnlockBanner();
+          });
+        }
       } catch (err) {
         // 忽略瀏覽器音效播放限制
       }
@@ -968,28 +966,6 @@
       const drumCenterOffset = 62 / 2 - DRUM_ITEM_HEIGHT / 2;
       const drumTranslateY = drumCenterOffset - itemIndexFromTop * DRUM_ITEM_HEIGHT;
       els.drumStrip.style.transform = `translateY(${drumTranslateY}px)`;
-
-      // 自訂圖片素材模式動畫
-      if (state.renderMode === 'custom') {
-        const customX = ratio * state.custom.maxTravel;
-        els.customShaftLayer.style.transform = `translate(${customX.toFixed(1)}px, ${state.custom.offsetY}px)`;
-
-        if (state.custom.shaftType === 'single') {
-          els.customShaftLayer.style.backgroundSize = 'contain';
-          els.customShaftLayer.style.backgroundPosition = 'center';
-        } else {
-          // 12 角度 Sprite Sheet 切換
-          const cols = state.custom.shaftType === 'grid3x4' ? 3 : 4;
-          const rows = state.custom.shaftType === 'grid3x4' ? 4 : 3;
-          const frameIdx = Math.floor((deg / 360) * 12) % 12;
-          const col = frameIdx % cols;
-          const row = Math.floor(frameIdx / cols);
-          const posX = cols > 1 ? (col / (cols - 1)) * 100 : 0;
-          const posY = rows > 1 ? (row / (rows - 1)) * 100 : 0;
-          els.customShaftLayer.style.backgroundSize = `${cols * 100}% ${rows * 100}%`;
-          els.customShaftLayer.style.backgroundPosition = `${posX}% ${posY}%`;
-        }
-      }
     }
 
     // 設定格數並觸發音效與震動
@@ -1109,7 +1085,19 @@
       state.soundEnabled = !state.soundEnabled;
       els.soundIcon.textContent = state.soundEnabled ? '🔊' : '🔇';
       els.soundLabel.textContent = state.soundEnabled ? '音效開' : '音效關';
+      if (state.soundEnabled) {
+        playClickSound('forward');
+      }
+      updateAudioUnlockBanner();
     });
+
+    if (els.audioUnlockBanner) {
+      els.audioUnlockBanner.addEventListener('click', () => {
+        unlockAudioOnGesture().then((ok) => {
+          if (ok) playClickSound('forward');
+        });
+      });
+    }
 
     els.clickSlider.addEventListener('input', (e) => {
       unlockAudioOnGesture();
@@ -1127,111 +1115,7 @@
     });
 
     // =========================================================
-    // 7. 自訂圖片素材面板與圖片解碼預載
-    // =========================================================
-    els.toggleCustomPanel.addEventListener('click', () => {
-      const isHidden = els.customPanelBody.classList.toggle('hidden');
-      els.panelChevron.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';
-    });
-
-    function setRenderMode(mode) {
-      state.renderMode = mode;
-      const isCustom = mode === 'custom';
-      els.builtinPen.classList.toggle('hidden', isCustom);
-      els.customPen.classList.toggle('hidden', !isCustom);
-
-      if (isCustom) {
-        els.modeCustomBtn.className = 'px-3.5 py-2 rounded-xl text-xs font-semibold bg-purple-600 text-white cursor-pointer';
-        els.modeBuiltinBtn.className = 'px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 cursor-pointer';
-      } else {
-        els.modeBuiltinBtn.className = 'px-3.5 py-2 rounded-xl text-xs font-semibold bg-purple-600 text-white cursor-pointer';
-        els.modeCustomBtn.className = 'px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 cursor-pointer';
-      }
-      renderPenState();
-    }
-
-    els.modeBuiltinBtn.addEventListener('click', () => setRenderMode('builtin'));
-    els.modeCustomBtn.addEventListener('click', () => setRenderMode('custom'));
-
-    /**
-     * 預載單張圖片並等待解碼完成（img.decode），確保切換圖片時零閃爍
-     */
-    function preloadImageUrl(url) {
-      return new Promise((resolve, reject) => {
-        const img = new Image();
-        img.onload = () => {
-          if (typeof img.decode === 'function') {
-            img.decode().then(() => resolve(url)).catch(() => resolve(url));
-          } else {
-            resolve(url);
-          }
-        };
-        img.onerror = reject;
-        img.src = url;
-      });
-    }
-
-    els.uploadBody.addEventListener('change', async (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const url = URL.createObjectURL(file);
-      els.stageLoadingOverlay.classList.remove('hidden');
-      try {
-        await preloadImageUrl(url);
-        if (state.custom.bodyUrl) URL.revokeObjectURL(state.custom.bodyUrl);
-        state.custom.bodyUrl = url;
-        els.customBodyLayer.src = url;
-        setRenderMode('custom');
-      } catch (err) {
-        URL.revokeObjectURL(url);
-      } finally {
-        els.stageLoadingOverlay.classList.add('hidden');
-      }
-    });
-
-    els.uploadShaft.addEventListener('change', async (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const url = URL.createObjectURL(file);
-      els.stageLoadingOverlay.classList.remove('hidden');
-      try {
-        await preloadImageUrl(url);
-        if (state.custom.shaftUrl) URL.revokeObjectURL(state.custom.shaftUrl);
-        state.custom.shaftUrl = url;
-        els.customShaftLayer.style.backgroundImage = `url("${url}")`;
-        setRenderMode('custom');
-      } catch (err) {
-        URL.revokeObjectURL(url);
-      } finally {
-        els.stageLoadingOverlay.classList.add('hidden');
-      }
-    });
-
-    els.shaftType.addEventListener('change', (e) => {
-      state.custom.shaftType = e.target.value;
-      renderPenState();
-    });
-
-    els.customTravel.addEventListener('input', (e) => {
-      state.custom.maxTravel = Number(e.target.value);
-      els.valTravel.textContent = String(state.custom.maxTravel);
-      renderPenState();
-    });
-
-    els.customOffsetY.addEventListener('input', (e) => {
-      state.custom.offsetY = Number(e.target.value);
-      els.valOffsetY.textContent = String(state.custom.offsetY);
-      renderPenState();
-    });
-
-    els.clicksPerRev.addEventListener('input', (e) => {
-      state.clicksPerRev = Number(e.target.value);
-      els.valCpr.textContent = String(state.clicksPerRev);
-      renderPenState();
-    });
-
-    // =========================================================
-    // 8. 全資源預載啟動流程（所有字型、圖片、音效、排版完成後才顯示畫面）
+    // 7. 全資源預載啟動流程（所有字型、圖片、音效、排版完成後才顯示畫面）
     // =========================================================
     window.addEventListener('resize', () => resizeStage(true));
 
