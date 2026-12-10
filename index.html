@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>猛健樂筆（Mounjaro KwikPen）10mg 格數模擬器</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+      background-color: #020617;
+      color: #f8fafc;
+      overscroll-behavior-y: contain;
+    }
+
+    /* 互動操作區防止手機瀏覽器預設上下捲動 */
+    #pen-interaction-zone {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* 3D 圓柱光影遮罩，讓平面向量呈現真實立體圓管感 */
+    .cylinder-shading {
+      background: linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0.28) 0%,
+        rgba(255, 255, 255, 0.35) 18%,
+        rgba(255, 255, 255, 0.12) 38%,
+        rgba(0, 0, 0, 0.05) 68%,
+        rgba(0, 0, 0, 0.38) 100%
+      );
+    }
+
+    .knob-shading {
+      background: linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0.45) 0%,
+        rgba(255, 255, 255, 0.22) 22%,
+        rgba(255, 255, 255, 0.05) 45%,
+        rgba(0, 0, 0, 0.15) 72%,
+        rgba(0, 0, 0, 0.55) 100%
+      );
+    }
+
+    /* 螺旋紋轉軸動態背景 */
+    .helical-pattern {
+      background-image: repeating-linear-gradient(
+        -76deg,
+        rgba(148, 163, 184, 0.42) 0px,
+        rgba(148, 163, 184, 0.42) 2px,
+        rgba(255, 255, 255, 0.9) 2px,
+        rgba(255, 255, 255, 0.9) 4px,
+        transparent 4px,
+        transparent 22px
+      );
+      background-size: 100% 44px;
+    }
+
+    /* 刻度線動態背景 */
+    .tick-marks-pattern {
+      background-image: repeating-linear-gradient(
+        180deg,
+        transparent 0px,
+        transparent 6px,
+        #1e293b 6px,
+        #1e293b 8px
+      );
+      background-size: 100% 16px;
+    }
+
+    /* 紫色旋鈕防滑條紋 */
+    .knob-ridges {
+      background-image: repeating-linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.18) 0px,
+        rgba(255, 255, 255, 0.18) 2px,
+        rgba(30, 10, 60, 0.45) 2px,
+        rgba(30, 10, 60, 0.45) 5px,
+        transparent 5px,
+        transparent 11px
+      );
+      background-size: 100% 22px;
+    }
+
+    /* 平滑轉軸伸出與滾輪過渡 */
+    .smooth-mech {
+      transition: transform 90ms cubic-bezier(0.22, 1, 0.36, 1), background-position 90ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* 自訂捲軸樣式 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-950 text-slate-100 selection:bg-purple-500/30">
+
+  <!-- 頂部導覽列 -->
+  <header class="w-full border-b border-slate-800/80 bg-slate-900/70 backdrop-blur-md sticky top-0 z-40">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-purple-500/20">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 4.5l-15 15m0 0h11.25m-11.25 0V8.25" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-tight">
+            猛健樂筆 <span id="header-strength-tag" class="text-pink-400 font-semibold">10mg</span> 格數模擬器
+          </h1>
+          <p class="text-xs text-slate-400">Mounjaro® KwikPen 劑量轉動與換算工具</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- 筆型規格選擇 -->
+        <div class="flex items-center bg-slate-800/90 border border-slate-700 rounded-xl px-2.5 py-1.5">
+          <label for="pen-strength" class="text-xs text-slate-400 mr-2 hidden sm:inline">筆型規格</label>
+          <select id="pen-strength" class="bg-transparent text-xs sm:text-sm font-semibold text-pink-300 focus:outline-none cursor-pointer">
+            <option value="2.5" class="bg-slate-900 text-slate-100">2.5 mg / 0.6 mL (總計 10mg)</option>
+            <option value="5" class="bg-slate-900 text-slate-100">5 mg / 0.6 mL (總計 20mg)</option>
+            <option value="7.5" class="bg-slate-900 text-slate-100">7.5 mg / 0.6 mL (總計 30mg)</option>
+            <option value="10" selected class="bg-slate-900 text-slate-100">10 mg / 0.6 mL (總計 40mg)</option>
+            <option value="12.5" class="bg-slate-900 text-slate-100">12.5 mg / 0.6 mL (總計 50mg)</option>
+            <option value="15" class="bg-slate-900 text-slate-100">15 mg / 0.6 mL (總計 60mg)</option>
+          </select>
+        </div>
+
+        <!-- 音效開關 -->
+        <button id="btn-sound" type="button" title="切換機械音效" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-medium text-slate-200 transition active:scale-95">
+          <span id="sound-icon">🔊</span>
+          <span id="sound-label" class="hidden sm:inline">音效開</span>
+        </button>
+
+        <!-- 方向切換按鈕（預設會依寬度自動判斷直向或橫向，點擊可手動切換） -->
+        <button id="btn-orientation" type="button" title="切換直向 / 橫向顯示" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-medium text-slate-200 transition active:scale-95">
+          <span id="orientation-icon">💻</span>
+          <span id="orientation-label" class="hidden sm:inline">橫向</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主內容區 -->
+  <main class="flex-1 w-full max-w-5xl mx-auto px-4 py-5 flex flex-col gap-5">
+
+    <!-- 頂部規格摘要標示 -->
+    <div class="flex flex-wrap items-center justify-center sm:justify-between gap-2 px-4 py-2.5 rounded-2xl bg-pink-500/10 border border-pink-500/25 text-xs sm:text-sm">
+      <div class="flex items-center gap-2 font-semibold text-pink-200">
+        <span class="inline-block w-2 h-2 rounded-full bg-pink-400"></span>
+        <span id="spec-summary-badge">單劑量 10 mg（60 格）｜整支總劑量 40 mg（4 劑）</span>
+      </div>
+      <span id="spec-per-click" class="text-xs text-slate-300 font-mono">每 1 格 ≈ 0.17 mg (0.01 mL)</span>
+    </div>
+
+    <!-- 數據儀表板 -->
+    <section class="grid grid-cols-3 gap-3 sm:gap-4">
+      <!-- 目前格數 -->
+      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 sm:p-5 flex flex-col justify-between relative overflow-hidden">
+        <span class="text-xs font-medium text-slate-400">目前轉動格數</span>
+        <div class="mt-1 flex items-baseline gap-1">
+          <span id="display-clicks" class="text-3xl sm:text-5xl font-extrabold text-white tabular-nums tracking-tight">0</span>
+          <span class="text-xs sm:text-base font-medium text-slate-500">/ 60 格</span>
+        </div>
+        <div class="w-full h-1.5 bg-slate-800 rounded-full mt-3 overflow-hidden">
+          <div id="progress-bar" class="h-full bg-gradient-to-r from-pink-500 to-purple-400 rounded-full transition-all duration-100" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- 對應劑量 mg -->
+      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 sm:p-5 flex flex-col justify-between">
+        <span class="text-xs font-medium text-slate-400">對應有效劑量</span>
+        <div class="mt-1 flex items-baseline gap-1">
+          <span id="display-mg" class="text-2xl sm:text-4xl font-extrabold text-pink-400 tabular-nums tracking-tight">0.00</span>
+          <span class="text-xs sm:text-sm font-semibold text-pink-300/70">mg</span>
+        </div>
+        <span id="display-percent" class="text-[11px] sm:text-xs text-slate-500 mt-2">佔單劑 0%（總計 40 mg）</span>
+      </div>
+
+      <!-- 對應體積 mL / cc -->
+      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 sm:p-5 flex flex-col justify-between">
+        <span class="text-xs font-medium text-slate-400">對應注射體積（殘液抽取）</span>
+        <div class="mt-1 flex items-baseline gap-1">
+          <span id="display-ml" class="text-2xl sm:text-4xl font-extrabold text-sky-400 tabular-nums tracking-tight">0.00</span>
+          <span class="text-xs sm:text-sm font-semibold text-sky-300/70">mL (cc)</span>
+        </div>
+        <span class="text-[11px] sm:text-xs text-slate-500 mt-2">滿 60 格 = 0.60 mL (0.6 cc)</span>
+      </div>
+    </section>
+
+    <!-- 核心互動舞台區（支援滾輪與手機上下滑動） -->
+    <section id="pen-interaction-zone" class="relative w-full rounded-3xl bg-gradient-to-b from-slate-900 via-slate-900/95 to-slate-950 border border-slate-800 shadow-2xl overflow-hidden flex flex-col items-center justify-center py-5 sm:py-12 px-2 cursor-ns-resize">
+      
+      <!-- 背景微光與格線裝飾 -->
+      <div class="pointer-events-none absolute inset-0 opacity-20" style="background-image: radial-gradient(#64748b 1px, transparent 1px); background-size: 24px 24px;"></div>
+      <div class="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-96 h-48 bg-purple-600/20 blur-3xl rounded-full"></div>
+
+      <!-- 頂部操作提示標籤 -->
+      <div class="relative z-20 mb-4 sm:mb-6 flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-800/80 border border-slate-700/80 text-xs text-slate-300 shadow-sm">
+        <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span>滑鼠滾輪 / 手指上下滑動 控制轉動格數</span>
+      </div>
+
+      <!-- 響應式縮放舞台容器 (內部固定 780x150，手機版自動強制直向 -90° 並等比縮放) -->
+      <div id="stage-outer" class="relative z-10 w-full overflow-visible" style="height: 150px;">
+        <div id="stage-scaler" class="absolute left-1/2 top-1/2 origin-center" style="width: 780px; height: 150px;">
+
+          <!-- ========================================== -->
+          <!-- 模式 A：內建高擬真向量分層注射筆 (預設啟用) -->
+          <!-- ========================================== -->
+          <div id="builtin-pen-view" class="relative w-full h-full">
+
+            <!-- 【底層】刻度轉軸與紫色旋鈕 (z-10) -->
+            <!-- 0格時縮在筆身右側內，60格時向右平滑伸出 138px -->
+            <div id="builtin-shaft-group" class="smooth-mech absolute top-[35px] left-[360px] w-[265px] h-[80px] z-10 flex items-center">
+              <!-- 白色螺旋轉軸本體 -->
+              <div class="relative w-[228px] h-[68px] bg-slate-100 rounded-l-md overflow-hidden border-y border-slate-300 shadow-inner">
+                <!-- 螺旋溝槽紋理 (隨格數上下滾動模擬軸向自轉) -->
+                <div id="shaft-helix" class="smooth-mech helical-pattern absolute inset-0 opacity-90"></div>
+                <!-- 黑色刻度線條帶 (分4段模擬真實轉軸刻度) -->
+                <div class="absolute inset-y-0 left-[55px] w-[14px] overflow-hidden opacity-85">
+                  <div id="shaft-ticks-1" class="smooth-mech tick-marks-pattern w-full h-full"></div>
+                </div>
+                <div class="absolute inset-y-0 left-[95px] w-[14px] overflow-hidden opacity-85">
+                  <div id="shaft-ticks-2" class="smooth-mech tick-marks-pattern w-full h-full"></div>
+                </div>
+                <div class="absolute inset-y-0 left-[135px] w-[14px] overflow-hidden opacity-85">
+                  <div id="shaft-ticks-3" class="smooth-mech tick-marks-pattern w-full h-full"></div>
+                </div>
+                <div class="absolute inset-y-0 left-[175px] w-[14px] overflow-hidden opacity-85">
+                  <div id="shaft-ticks-4" class="smooth-mech tick-marks-pattern w-full h-full"></div>
+                </div>
+                <!-- 靠近旋鈕端的 0 標記 -->
+                <div id="shaft-zero-mark" class="smooth-mech absolute right-[12px] top-[24px] text-[13px] font-black text-slate-700 leading-none select-none">
+                  <span class="inline-block -rotate-90">0</span>
+                </div>
+                <!-- 圓柱3D光影 -->
+                <div class="cylinder-shading absolute inset-0 pointer-events-none"></div>
+              </div>
+
+              <!-- 紫色防滑旋鈕 -->
+              <div class="relative -ml-[2px] w-[38px] h-[78px] rounded-r-xl rounded-l-sm bg-gradient-to-r from-[#58287F] via-[#6b3399] to-[#4c1d70] border border-purple-950/60 overflow-hidden shadow-lg">
+                <!-- 旋鈕防滑凹槽 (同步上下滾動) -->
+                <div id="knob-ridges" class="smooth-mech knob-ridges absolute inset-0"></div>
+                <!-- 旋鈕3D立體光影 -->
+                <div class="knob-shading absolute inset-0 pointer-events-none"></div>
+                <!-- 旋鈕右側邊緣反光 -->
+                <div class="absolute inset-y-1 right-[2px] w-[3px] bg-white/15 rounded-full"></div>
+              </div>
+            </div>
+
+            <!-- 【中層】挖空視窗後方的數字滾輪 (z-15) -->
+            <div class="absolute top-[45px] left-[522px] w-[52px] h-[60px] bg-slate-100 rounded-md overflow-hidden z-[15] shadow-inner border border-slate-300">
+              <!-- 滾輪數字條 (由 JS 動態生成 0 ~ 60 格對應刻度與數字 1) -->
+              <div id="drum-strip" class="smooth-mech w-full flex flex-col items-center"></div>
+              <!-- 視窗內部上下陰影，營造滾輪圓弧凹陷感 -->
+              <div class="pointer-events-none absolute inset-0" style="background: linear-gradient(180deg, rgba(15,23,42,0.45) 0%, rgba(15,23,42,0.08) 22%, transparent 45%, transparent 55%, rgba(15,23,42,0.08) 78%, rgba(15,23,42,0.5) 100%);"></div>
+            </div>
+
+            <!-- 【頂層】挖空視窗筆身 (z-20) -->
+            <div class="relative z-20 w-[600px] h-[150px] pointer-events-none">
+              <svg viewBox="0 0 600 150" class="w-full h-full drop-shadow-[0_14px_24px_rgba(0,0,0,0.65)]">
+                <defs>
+                  <!-- 透明藥管玻璃漸層 -->
+                  <linearGradient id="glassGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#e2e8f0" stop-opacity="0.55"/>
+                    <stop offset="18%" stop-color="#ffffff" stop-opacity="0.82"/>
+                    <stop offset="45%" stop-color="#cbd5e1" stop-opacity="0.22"/>
+                    <stop offset="78%" stop-color="#94a3b8" stop-opacity="0.35"/>
+                    <stop offset="100%" stop-color="#475569" stop-opacity="0.65"/>
+                  </linearGradient>
+                  <!-- 白色標籤漸層 -->
+                  <linearGradient id="labelGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#e2e8f0"/>
+                    <stop offset="16%" stop-color="#ffffff"/>
+                    <stop offset="68%" stop-color="#f8fafc"/>
+                    <stop offset="100%" stop-color="#cbd5e1"/>
+                  </linearGradient>
+                  <!-- 灰色握把漸層 -->
+                  <linearGradient id="gripGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#cbd5e1"/>
+                    <stop offset="20%" stop-color="#e2e8f0"/>
+                    <stop offset="65%" stop-color="#cbd5e1"/>
+                    <stop offset="100%" stop-color="#94a3b8"/>
+                  </linearGradient>
+                  <!-- 灰色橡膠推桿漸層 -->
+                  <linearGradient id="plungerGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#475569"/>
+                    <stop offset="30%" stop-color="#94a3b8"/>
+                    <stop offset="75%" stop-color="#475569"/>
+                    <stop offset="100%" stop-color="#1e293b"/>
+                  </linearGradient>
+                  <!-- 挖空視窗遮罩 (讓中層數字滾輪透出) -->
+                  <mask id="windowCutoutMask">
+                    <rect x="0" y="0" width="600" height="150" fill="white"/>
+                    <!-- 視窗挖空區域 -->
+                    <path d="M 530 48 L 570 48 C 573 48 575 50 574 53 L 568 97 C 567 100 565 102 562 102 L 525 102 C 522 102 520 100 521 97 L 526 53 C 527 50 528 48 530 48 Z" fill="black"/>
+                  </mask>
+                </defs>
+
+                <!-- 1. 最左側針頭接座 (白色旋紋) -->
+                <rect x="16" y="68" width="16" height="14" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+                <rect x="30" y="48" width="38" height="54" rx="5" fill="url(#labelGrad)" stroke="#cbd5e1" stroke-width="1"/>
+                <g stroke="#94a3b8" stroke-width="1.5" opacity="0.55">
+                  <line x1="36" y1="54" x2="62" y2="54"/>
+                  <line x1="36" y1="62" x2="62" y2="62"/>
+                  <line x1="36" y1="70" x2="62" y2="70"/>
+                  <line x1="36" y1="78" x2="62" y2="78"/>
+                  <line x1="36" y1="86" x2="62" y2="86"/>
+                  <line x1="36" y1="94" x2="62" y2="94"/>
+                </g>
+
+                <!-- 2. 透明藥液管 -->
+                <path d="M 68 45 C 68 41 72 39 78 39 L 250 39 C 258 39 262 35 268 35 L 285 35 L 285 115 L 268 115 C 262 115 258 111 250 111 L 78 111 C 72 111 68 109 68 105 Z" fill="url(#glassGrad)" stroke="#cbd5e1" stroke-width="1.5"/>
+                <!-- 藥管內部液體高光 -->
+                <rect x="76" y="46" width="176" height="10" rx="5" fill="#ffffff" opacity="0.55"/>
+                <!-- 藥管底部刻度線 -->
+                <g stroke="#94a3b8" stroke-width="2" stroke-linecap="round" opacity="0.7">
+                  <line x1="100" y1="98" x2="100" y2="110"/>
+                  <line x1="120" y1="104" x2="120" y2="110"/>
+                  <line x1="140" y1="98" x2="140" y2="110"/>
+                  <line x1="160" y1="104" x2="160" y2="110"/>
+                  <line x1="180" y1="98" x2="180" y2="110"/>
+                  <line x1="200" y1="104" x2="200" y2="110"/>
+                  <line x1="220" y1="98" x2="220" y2="110"/>
+                </g>
+                <!-- 灰色橡膠推桿 -->
+                <path d="M 248 43 L 262 43 L 262 107 L 248 107 L 240 75 Z" fill="url(#plungerGrad)"/>
+                <rect x="262" y="48" width="20" height="54" fill="#64748b" opacity="0.85"/>
+
+                <!-- 3. 中間白色標籤與右側灰色握把 (套用挖空遮罩) -->
+                <g mask="url(#windowCutoutMask)">
+                  <!-- 銀色銜接環 -->
+                  <rect x="282" y="29" width="12" height="92" rx="2" fill="url(#gripGrad)"/>
+                  <!-- 白色標籤區 -->
+                  <rect x="294" y="29" width="176" height="92" fill="url(#labelGrad)"/>
+                  <!-- 右側灰色握把區 -->
+                  <path d="M 470 29 L 580 31 C 587 31 592 36 592 43 L 592 107 C 592 114 587 119 580 119 L 470 121 Z" fill="url(#gripGrad)"/>
+                </g>
+
+                <!-- 4. 白色標籤印刷文字 -->
+                <g font-family="'Inter', 'Noto Sans TC', sans-serif">
+                  <text x="312" y="44" font-size="8.5" fill="#475569" font-weight="600" letter-spacing="0.3">M-3555  YL00117TW00</text>
+                  <text x="312" y="64" font-size="19" fill="#0f172a" font-weight="900" letter-spacing="0.5">猛健樂<tspan font-size="10" baseline-shift="super">®</tspan><tspan font-size="16" font-weight="700">筆</tspan></text>
+                  <text id="svg-label-sub" x="312" y="80" font-size="12.5" fill="#1e293b" font-weight="700">10毫克/0.6毫升</text>
+                  
+                  <!-- mounjaro 紫字 + 劑量色塊 -->
+                  <text x="312" y="98" font-size="14.5" fill="#581c87" font-weight="800" letter-spacing="-0.2">mounjaro<tspan font-size="8" baseline-shift="super">®</tspan></text>
+                  <g transform="translate(394, 84)">
+                    <path id="svg-badge-bg" d="M 0 9 L 8 0 L 52 0 L 52 18 L 8 18 Z" fill="#be185d"/>
+                    <text id="svg-badge-text" x="29" y="13" text-anchor="middle" font-size="10" fill="#ffffff" font-weight="800">10 毫克</text>
+                  </g>
+
+                  <text x="312" y="111" font-size="11.5" fill="#1e293b" font-weight="800">KwikPen</text>
+                  <text x="312" y="119" font-size="7.5" fill="#334155" font-weight="600">solution for injection</text>
+                </g>
+
+                <!-- 5. 挖空視窗外框陰影與三角形指向箭頭 -->
+                <path d="M 530 48 L 570 48 C 573 48 575 50 574 53 L 568 97 C 567 100 565 102 562 102 L 525 102 C 522 102 520 100 521 97 L 526 53 C 527 50 528 48 530 48 Z" fill="none" stroke="#64748b" stroke-width="2" opacity="0.65"/>
+                <!-- 左側凸起指示箭頭 -->
+                <path d="M 500 55 L 526 55 L 526 70 L 538 75 L 526 80 L 526 95 L 500 95 Z" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1.2"/>
+                <path d="M 526 71 L 537 75 L 526 79 Z" fill="#f8fafc"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- ========================================== -->
+          <!-- 模式 B：自訂圖片素材模式 (上傳後可切換)    -->
+          <!-- ========================================== -->
+          <div id="custom-pen-view" class="hidden relative w-full h-full">
+            <!-- 底層：自訂轉軸圖片 (支援單張或 Sprite Sheet) -->
+            <div id="custom-shaft-layer" class="smooth-mech absolute left-[240px] top-[35px] w-[320px] h-[80px] z-10 bg-no-repeat bg-contain bg-center"></div>
+            <!-- 頂層：自訂挖空筆身 PNG -->
+            <img id="custom-body-layer" src="" alt="自訂筆身素材" class="relative z-20 h-[150px] w-auto object-contain pointer-events-none select-none" />
+          </div>
+
+        </div>
+      </div>
+
+      <!-- 底部即時狀態微調列 -->
+      <div class="relative z-20 mt-6 w-full max-w-2xl flex flex-col gap-3 px-2">
+        <!-- 進度滑桿 (也支援直接拖曳) -->
+        <input id="click-slider" type="range" min="0" max="60" value="0" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-purple-500">
+
+        <!-- 微調與快速跳轉按鈕 -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <!-- -1 / +1 微調 -->
+          <div class="flex items-center gap-2">
+            <button id="btn-minus" type="button" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-sm font-bold text-slate-200 transition shadow-sm">
+              − 1 格
+            </button>
+            <button id="btn-plus" type="button" class="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 active:scale-95 border border-purple-400/30 text-sm font-bold text-white transition shadow-lg shadow-purple-600/25">
+              + 1 格
+            </button>
+          </div>
+
+          <!-- 快速跳轉（隨筆型規格自動更新） -->
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <div id="preset-container" class="flex items-center gap-1.5 flex-wrap"></div>
+            <button id="btn-reset" type="button" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-xs font-semibold text-rose-300 transition active:scale-95">歸零</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 可收合：套用自訂圖片素材面板 -->
+    <section class="w-full bg-slate-900/70 border border-slate-800 rounded-2xl overflow-hidden">
+      <button id="toggle-custom-panel" type="button" class="w-full px-5 py-3.5 flex items-center justify-between text-left hover:bg-slate-800/50 transition">
+        <div class="flex items-center gap-2.5">
+          <span class="text-lg">🖼️</span>
+          <div>
+            <h2 class="text-sm font-bold text-slate-200">套用自訂圖片素材（匯入去背筆身 & 12 角度轉軸）</h2>
+            <p class="text-xs text-slate-400">可上傳剛生成的挖空筆身 PNG 與單張圖 / Sprite Sheet 即時測試</p>
+          </div>
+        </div>
+        <svg id="chevron-icon" class="w-5 h-5 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+        </svg>
+      </button>
+
+      <div id="custom-panel-body" class="hidden border-t border-slate-800 p-5 space-y-5">
+        <!-- 渲染模式切換 -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-800/80">
+          <span class="text-xs font-semibold text-slate-300">目前顯示模式：</span>
+          <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800">
+            <button id="mode-builtin-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-purple-600 text-white transition">內建擬真向量</button>
+            <button id="mode-custom-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">自訂圖片素材</button>
+          </div>
+        </div>
+
+        <!-- 上傳欄位 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-4">
+            <label class="block text-xs font-bold text-slate-200 mb-1">1. 上傳挖空視窗筆身（PNG）</label>
+            <p class="text-[11px] text-slate-400 mb-3">建議使用透明背景且視窗已挖空的筆身圖檔</p>
+            <input id="upload-body" type="file" accept="image/*" class="block w-full text-xs text-slate-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-purple-600/20 file:text-purple-300 hover:file:bg-purple-600/30 cursor-pointer"/>
+          </div>
+
+          <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-4">
+            <label class="block text-xs font-bold text-slate-200 mb-1">2. 上傳轉軸圖片（單張或 12 角度表）</label>
+            <div class="flex items-center gap-2 mb-2.5">
+              <label for="shaft-type" class="text-[11px] text-slate-400">圖片格式：</label>
+              <select id="shaft-type" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-200 focus:outline-none">
+                <option value="single">單張轉軸圖</option>
+                <option value="3x4" selected>12 角度 Sprite Sheet（3欄 × 4列）</option>
+                <option value="4x3">12 角度 Sprite Sheet（4欄 × 3列）</option>
+              </select>
+            </div>
+            <input id="upload-shaft" type="file" accept="image/*" class="block w-full text-xs text-slate-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-sky-600/20 file:text-sky-300 hover:file:bg-sky-600/30 cursor-pointer"/>
+          </div>
+        </div>
+
+        <!-- 微調滑桿 -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-400">最大伸出距離</span>
+              <span id="val-max-extend" class="text-purple-300 font-mono">140 px</span>
+            </div>
+            <input id="slider-max-extend" type="range" min="40" max="260" value="140" class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-purple-500">
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-400">轉軸垂直對齊</span>
+              <span id="val-offset-y" class="text-purple-300 font-mono">35 px</span>
+            </div>
+            <input id="slider-offset-y" type="range" min="-20" max="100" value="35" class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-purple-500">
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-400">每轉一圈格數</span>
+              <span id="val-clicks-rev" class="text-purple-300 font-mono">15 格</span>
+            </div>
+            <input id="slider-clicks-rev" type="range" min="6" max="30" value="15" class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-purple-500">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 底部免責聲明 -->
+    <footer class="text-center text-[11px] text-slate-500 pb-4">
+      本模擬器僅供操作教學與劑量換算視覺參考，實際注射與用藥劑量請務必遵照專業醫師指示。
+    </footer>
+  </main>
+
+  <script>
+    /**
+     * =========================================================================
+     * 猛健樂筆（Mounjaro KwikPen）0~60格互動模擬器 核心邏輯
+     * =========================================================================
+     */
+
+    // --- 筆型規格對照表（對應各劑量代表色、總劑量與快速跳轉格數） ---
+    const STRENGTH_CONFIG = {
+      '2.5': { color: '#64748b', totalMg: 10, presets: [0, 30, 60] },
+      '5':   { color: '#581c87', totalMg: 20, presets: [0, 30, 60] },
+      '7.5': { color: '#0f766e', totalMg: 30, presets: [0, 20, 40, 60] },
+      '10':  { color: '#be185d', totalMg: 40, presets: [0, 15, 30, 45, 60] },
+      '12.5':{ color: '#1d4ed8', totalMg: 50, presets: [0, 12, 24, 36, 48, 60] },
+      '15':  { color: '#b91c1c', totalMg: 60, presets: [0, 10, 20, 30, 40, 50, 60] }
+    };
+
+    // --- 狀態管理 ---
+    const state = {
+      clicks: 0,                  // 目前格數 (0 ~ 60)
+      maxClicks: 60,              // 最大格數
+      strengthMg: 10,             // 預設筆型規格：單劑 10 mg (整支總計 40 mg)
+      soundEnabled: true,         // 音效開關
+      orientationOverride: null,  // null = 依寬度自動判斷 | 'vertical' | 'horizontal'
+      lastAutoVertical: null,     // 記錄上次自動判斷的結果，跨過寬度門檻時自動重新套用
+      isVertical: false,          // 目前實際顯示方向
+      renderMode: 'builtin',      // 'builtin' | 'custom'
+      custom: {
+        bodyUrl: '',
+        shaftUrl: '',
+        shaftType: '3x4',         // 'single' | '3x4' | '4x3'
+        maxExtendPx: 140,
+        offsetYPx: 35,
+        clicksPerRev: 15
+      }
+    };
+
+    // --- DOM 元素參照 ---
+    const els = {
+      headerStrengthTag: document.getElementById('header-strength-tag'),
+      penStrength: document.getElementById('pen-strength'),
+      btnSound: document.getElementById('btn-sound'),
+      soundIcon: document.getElementById('sound-icon'),
+      soundLabel: document.getElementById('sound-label'),
+      btnOrientation: document.getElementById('btn-orientation'),
+      orientationIcon: document.getElementById('orientation-icon'),
+      orientationLabel: document.getElementById('orientation-label'),
+
+      // 規格摘要與數據儀表板
+      specSummaryBadge: document.getElementById('spec-summary-badge'),
+      specPerClick: document.getElementById('spec-per-click'),
+      displayClicks: document.getElementById('display-clicks'),
+      progressBar: document.getElementById('progress-bar'),
+      displayMg: document.getElementById('display-mg'),
+      displayPercent: document.getElementById('display-percent'),
+      displayMl: document.getElementById('display-ml'),
+
+      // 互動舞台與內建注射筆元素
+      interactionZone: document.getElementById('pen-interaction-zone'),
+      stageOuter: document.getElementById('stage-outer'),
+      stageScaler: document.getElementById('stage-scaler'),
+      builtinView: document.getElementById('builtin-pen-view'),
+      builtinShaftGroup: document.getElementById('builtin-shaft-group'),
+      shaftHelix: document.getElementById('shaft-helix'),
+      shaftTicks: [
+        document.getElementById('shaft-ticks-1'),
+        document.getElementById('shaft-ticks-2'),
+        document.getElementById('shaft-ticks-3'),
+        document.getElementById('shaft-ticks-4')
+      ],
+      shaftZeroMark: document.getElementById('shaft-zero-mark'),
+      knobRidges: document.getElementById('knob-ridges'),
+      drumStrip: document.getElementById('drum-strip'),
+      svgLabelSub: document.getElementById('svg-label-sub'),
+      svgBadgeBg: document.getElementById('svg-badge-bg'),
+      svgBadgeText: document.getElementById('svg-badge-text'),
+
+      // 自訂圖片模式元素
+      customView: document.getElementById('custom-pen-view'),
+      customShaftLayer: document.getElementById('custom-shaft-layer'),
+      customBodyLayer: document.getElementById('custom-body-layer'),
+
+      // 底部控制按鈕與滑桿
+      clickSlider: document.getElementById('click-slider'),
+      btnMinus: document.getElementById('btn-minus'),
+      btnPlus: document.getElementById('btn-plus'),
+      presetContainer: document.getElementById('preset-container'),
+      btnReset: document.getElementById('btn-reset'),
+
+      // 自訂面板控制
+      toggleCustomPanel: document.getElementById('toggle-custom-panel'),
+      chevronIcon: document.getElementById('chevron-icon'),
+      customPanelBody: document.getElementById('custom-panel-body'),
+      modeBuiltinBtn: document.getElementById('mode-builtin-btn'),
+      modeCustomBtn: document.getElementById('mode-custom-btn'),
+      uploadBody: document.getElementById('upload-body'),
+      uploadShaft: document.getElementById('upload-shaft'),
+      shaftType: document.getElementById('shaft-type'),
+      sliderMaxExtend: document.getElementById('slider-max-extend'),
+      valMaxExtend: document.getElementById('val-max-extend'),
+      sliderOffsetY: document.getElementById('slider-offset-y'),
+      valOffsetY: document.getElementById('val-offset-y'),
+      sliderClicksRev: document.getElementById('slider-clicks-rev'),
+      valClicksRev: document.getElementById('val-clicks-rev')
+    };
+
+    // --- Web Audio API 機械「喀喀」音效引擎 ---
+    let audioCtx = null;
+
+    function playClickSound(type = 'forward') {
+      if (!state.soundEnabled) return;
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) {
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        if (type === 'limit') {
+          // 到達 0 或 60 格止擋的低沉鈍音
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(160, now);
+          osc.frequency.exponentialRampToValueAtTime(65, now + 0.045);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.055);
+        } else {
+          // 轉出（清脆高頻）與轉回（略低）的機械棘輪聲
+          osc.type = 'square';
+          const startFreq = type === 'forward' ? 1450 : 980;
+          const endFreq = type === 'forward' ? 420 : 280;
+          osc.frequency.setValueAtTime(startFreq, now);
+          osc.frequency.exponentialRampToValueAtTime(endFreq, now + 0.018);
+
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.022);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.025);
+        }
+      } catch (err) {
+        // 忽略不支援音訊或未經互動解鎖的瀏覽器錯誤
+      }
+    }
+
+    function triggerHaptic(ms = 8) {
+      try {
+        if (navigator.vibrate) {
+          navigator.vibrate(ms);
+        }
+      } catch (err) {
+        // 忽略不支援震動的裝置
+      }
+    }
+
+    // --- 生成視窗內的數字與刻度滾輪條 (0 ~ 60 格) ---
+    const DRUM_ITEM_HEIGHT = 24; // 每格滾輪高度 (px)
+
+    function buildDrumStrip() {
+      const fragment = document.createDocumentFragment();
+      for (let i = 0; i <= state.maxClicks; i++) {
+        const item = document.createElement('div');
+        item.style.height = `${DRUM_ITEM_HEIGHT}px`;
+        item.className = 'w-full flex items-center justify-center shrink-0 select-none';
+
+        if (i === 0) {
+          item.innerHTML = '<span class="text-[20px] font-black text-slate-900 leading-none">0</span>';
+        } else if (i === state.maxClicks) {
+          item.innerHTML = '<span class="text-[20px] font-black text-slate-900 leading-none">1</span>';
+        } else if (i % 10 === 0) {
+          item.innerHTML = '<div class="w-7 h-[3px] bg-slate-800 rounded-full"></div>';
+        } else if (i % 5 === 0) {
+          item.innerHTML = '<div class="w-5 h-[2.5px] bg-slate-700 rounded-full"></div>';
+        } else {
+          item.innerHTML = '<div class="w-3.5 h-[2px] bg-slate-500 rounded-full"></div>';
+        }
+        fragment.appendChild(item);
+      }
+      els.drumStrip.innerHTML = '';
+      els.drumStrip.appendChild(fragment);
+    }
+
+    // --- 響應式縮放注射筆舞台（依寬度自動預設直向或橫向） ---
+    function resizeStage() {
+      const containerWidth = els.interactionZone.clientWidth || window.innerWidth;
+      const availableWidth = Math.max(220, containerWidth - 24);
+      const baseWidth = 780;
+      const baseHeight = 150;
+
+      // 寬度小於 680px 自動預設為直向，否則預設為橫向
+      const autoVertical = containerWidth < 680;
+      if (state.lastAutoVertical !== null && state.lastAutoVertical !== autoVertical) {
+        // 當螢幕旋轉或視窗縮放跨過門檻時，重置手動覆寫以自動切換方向
+        state.orientationOverride = null;
+      }
+      state.lastAutoVertical = autoVertical;
+
+      const isVertical = state.orientationOverride !== null
+        ? state.orientationOverride === 'vertical'
+        : autoVertical;
+      state.isVertical = isVertical;
+
+      // 同步更新頂部方向按鈕狀態
+      els.orientationIcon.textContent = isVertical ? '📱' : '💻';
+      els.orientationLabel.textContent = isVertical ? '直向' : '橫向';
+
+      if (isVertical) {
+        // 直向模式：旋轉 -90°（紫色旋鈕朝上，手指上滑時同步向上伸出）
+        const targetMaxHeight = containerWidth < 640
+          ? Math.min(500, Math.max(360, window.innerHeight * 0.56))
+          : Math.min(560, Math.max(400, window.innerHeight * 0.62));
+        const scale = Math.min(1, availableWidth / baseHeight, targetMaxHeight / baseWidth);
+
+        els.stageScaler.style.transform = `translate(-50%, -50%) rotate(-90deg) scale(${scale})`;
+        els.stageOuter.style.height = `${Math.round(baseWidth * scale)}px`;
+      } else {
+        // 橫向模式
+        const scale = Math.min(1, availableWidth / baseWidth);
+
+        els.stageScaler.style.transform = `translate(-50%, -50%) scale(${scale})`;
+        els.stageOuter.style.height = `${Math.max(76, Math.round(baseHeight * scale))}px`;
+      }
+    }
+
+    // --- 動態產生對應筆型的快速跳轉按鈕 ---
+    function renderPresetButtons() {
+      const key = String(state.strengthMg);
+      const cfg = STRENGTH_CONFIG[key] || STRENGTH_CONFIG['10'];
+      els.presetContainer.innerHTML = '';
+
+      cfg.presets.forEach((clicks) => {
+        if (clicks === 0) return; // 歸零已由獨立按鈕提供
+        const mg = (clicks / state.maxClicks) * state.strengthMg;
+        const ml = (clicks / state.maxClicks) * 0.6;
+        const mgLabel = Number.isInteger(mg) ? mg : mg.toFixed(1);
+        const mlLabel = parseFloat(ml.toFixed(2));
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'px-2.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition active:scale-95';
+        btn.textContent = `${clicks}格 (${mgLabel}mg / ${mlLabel}cc)`;
+        btn.addEventListener('click', () => {
+          setClicks(clicks, true);
+        });
+        els.presetContainer.appendChild(btn);
+      });
+    }
+
+    // --- 更新筆型規格與標籤 ---
+    function updateStrengthUI() {
+      const key = String(state.strengthMg);
+      const cfg = STRENGTH_CONFIG[key] || STRENGTH_CONFIG['10'];
+      const perClickMg = (state.strengthMg / state.maxClicks).toFixed(2);
+
+      els.headerStrengthTag.textContent = `${state.strengthMg}mg`;
+      els.specSummaryBadge.textContent = `單劑量 ${state.strengthMg} mg（60 格）｜整支總劑量 ${cfg.totalMg} mg（4 劑）`;
+      els.specPerClick.textContent = `每 1 格 ≈ ${perClickMg} mg (0.01 mL / cc)`;
+
+      // 更新內建 SVG 筆身標籤文字與色塊
+      els.svgLabelSub.textContent = `${state.strengthMg}毫克/0.6毫升`;
+      els.svgBadgeBg.setAttribute('fill', cfg.color);
+      els.svgBadgeText.textContent = `${state.strengthMg} 毫克`;
+
+      renderPresetButtons();
+      updateDisplay();
+    }
+
+    // --- 更新所有視覺與數值顯示 ---
+    function updateDisplay() {
+      const c = state.clicks;
+      const ratio = c / state.maxClicks;
+      const mg = ratio * state.strengthMg;
+      const ml = ratio * 0.6;
+      const percent = Math.round(ratio * 100);
+      const cfg = STRENGTH_CONFIG[String(state.strengthMg)] || STRENGTH_CONFIG['10'];
+
+      // 1. 更新數據儀表板
+      els.displayClicks.textContent = c;
+      els.progressBar.style.width = `${percent}%`;
+      els.displayMg.textContent = mg.toFixed(2);
+      els.displayPercent.textContent = `佔單劑 ${percent}%（總計 ${cfg.totalMg} mg）`;
+      els.displayMl.textContent = ml.toFixed(2);
+      els.clickSlider.value = c;
+
+      // 2. 更新內建向量注射筆動畫
+      // 轉軸水平伸出 (0格 = 0px, 60格 = 138px)
+      const extendX = ratio * 138;
+      els.builtinShaftGroup.style.transform = `translateX(${extendX}px)`;
+
+      // 轉軸螺旋與刻度上下滾動（模擬軸向自轉）
+      const rotShiftY = c * 5.5;
+      els.shaftHelix.style.backgroundPosition = `0px ${rotShiftY}px`;
+      els.knobRidges.style.backgroundPosition = `0px ${rotShiftY * 0.9}px`;
+      els.shaftTicks.forEach((tickEl, idx) => {
+        if (tickEl) {
+          tickEl.style.backgroundPosition = `0px ${rotShiftY + idx * 3}px`;
+        }
+      });
+
+      // 靠近旋鈕端的 0 標記隨旋轉上下循環移動
+      const zeroOffset = ((c % 15) / 15) * 44 - 12;
+      els.shaftZeroMark.style.transform = `translateY(${zeroOffset}px)`;
+
+      // 視窗數字滾輪對齊中心 (視窗高 60px，中心偏移 = (60 - 24)/2 = 18px)
+      const drumOffsetY = 18 - c * DRUM_ITEM_HEIGHT;
+      els.drumStrip.style.transform = `translateY(${drumOffsetY}px)`;
+
+      // 3. 更新自訂圖片素材模式動畫
+      updateCustomView();
+    }
+
+    // --- 更新自訂圖片與 Sprite Sheet 渲染 ---
+    function updateCustomView() {
+      if (state.renderMode !== 'custom') return;
+      const c = state.clicks;
+      const ratio = c / state.maxClicks;
+      const { maxExtendPx, offsetYPx, clicksPerRev, shaftType, shaftUrl } = state.custom;
+
+      const extendX = ratio * maxExtendPx;
+      els.customShaftLayer.style.top = `${offsetYPx}px`;
+      els.customShaftLayer.style.transform = `translateX(${extendX}px)`;
+
+      if (!shaftUrl) return;
+
+      if (shaftType === 'single') {
+        els.customShaftLayer.style.backgroundSize = 'contain';
+        els.customShaftLayer.style.backgroundPosition = 'center center';
+      } else {
+        const cols = shaftType === '3x4' ? 3 : 4;
+        const rows = shaftType === '3x4' ? 4 : 3;
+        const totalFrames = cols * rows;
+        const frameIndex = Math.floor(((c % clicksPerRev) / clicksPerRev) * totalFrames) % totalFrames;
+        const col = frameIndex % cols;
+        const row = Math.floor(frameIndex / cols);
+
+        const posX = cols > 1 ? (col / (cols - 1)) * 100 : 0;
+        const posY = rows > 1 ? (row / (rows - 1)) * 100 : 0;
+
+        els.customShaftLayer.style.backgroundSize = `${cols * 100}% ${rows * 100}%`;
+        els.customShaftLayer.style.backgroundPosition = `${posX}% ${posY}%`;
+      }
+    }
+
+    // --- 設定格數（附帶邊界判斷、音效與震動） ---
+    function setClicks(nextClicks, playAudio = true) {
+      const clamped = Math.max(0, Math.min(state.maxClicks, Math.round(nextClicks)));
+      if (clamped === state.clicks) {
+        if (playAudio && (nextClicks < 0 || nextClicks > state.maxClicks)) {
+          playClickSound('limit');
+          triggerHaptic(14);
+        }
+        return;
+      }
+
+      const direction = clamped > state.clicks ? 'forward' : 'backward';
+      state.clicks = clamped;
+      updateDisplay();
+
+      if (playAudio) {
+        if (clamped === 0 || clamped === state.maxClicks) {
+          playClickSound('limit');
+          triggerHaptic(14);
+        } else {
+          playClickSound(direction);
+          triggerHaptic(6);
+        }
+      }
+    }
+
+    function stepClicks(delta) {
+      setClicks(state.clicks + delta, true);
+    }
+
+    // --- 滑鼠滾輪控制（累加防抖動） ---
+    let wheelAccum = 0;
+    const WHEEL_THRESHOLD = 36;
+
+    els.interactionZone.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      // 向上滾動 (deltaY < 0) 增加格數，向下滾動減少格數
+      wheelAccum += -e.deltaY;
+
+      while (Math.abs(wheelAccum) >= WHEEL_THRESHOLD) {
+        const step = wheelAccum > 0 ? 1 : -1;
+        stepClicks(step);
+        wheelAccum -= step * WHEEL_THRESHOLD;
+      }
+    }, { passive: false });
+
+    // --- 手機觸控上下滑動控制 ---
+    let touchLastY = null;
+    let touchAccum = 0;
+    const TOUCH_STEP_PX = 14; // 每滑動 14px 轉動 1 格
+
+    els.interactionZone.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) return;
+      touchLastY = e.touches[0].clientY;
+      touchAccum = 0;
+    }, { passive: true });
+
+    els.interactionZone.addEventListener('touchmove', (e) => {
+      if (e.touches.length !== 1 || touchLastY === null) return;
+      e.preventDefault();
+      const currentY = e.touches[0].clientY;
+      // 手指向上滑動 (touchLastY - currentY > 0) 增加格數，順應直向轉軸向上伸出
+      const dy = touchLastY - currentY;
+      touchLastY = currentY;
+      touchAccum += dy;
+
+      while (Math.abs(touchAccum) >= TOUCH_STEP_PX) {
+        const step = touchAccum > 0 ? 1 : -1;
+        stepClicks(step);
+        touchAccum -= step * TOUCH_STEP_PX;
+      }
+    }, { passive: false });
+
+    els.interactionZone.addEventListener('touchend', () => {
+      touchLastY = null;
+      touchAccum = 0;
+    });
+
+    els.interactionZone.addEventListener('touchcancel', () => {
+      touchLastY = null;
+      touchAccum = 0;
+    });
+
+    // --- 鍵盤上下方向鍵支援 ---
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+      if (e.key === 'ArrowUp' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        stepClicks(1);
+      } else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        stepClicks(-1);
+      }
+    });
+
+    // --- 底部滑桿與微調按鈕事件 ---
+    els.clickSlider.addEventListener('input', (e) => {
+      setClicks(Number(e.target.value), true);
+    });
+
+    els.btnMinus.addEventListener('click', () => stepClicks(-1));
+    els.btnPlus.addEventListener('click', () => stepClicks(1));
+    els.btnReset.addEventListener('click', () => setClicks(0, true));
+
+    // --- 頂部規格與音效切換 ---
+    els.penStrength.addEventListener('change', (e) => {
+      state.strengthMg = parseFloat(e.target.value);
+      updateStrengthUI();
+    });
+
+    els.btnSound.addEventListener('click', () => {
+      state.soundEnabled = !state.soundEnabled;
+      els.soundIcon.textContent = state.soundEnabled ? '🔊' : '🔇';
+      els.soundLabel.textContent = state.soundEnabled ? '音效開' : '音效關';
+      if (state.soundEnabled) playClickSound('forward');
+    });
+
+    // --- 手動切換直向 / 橫向顯示 ---
+    els.btnOrientation.addEventListener('click', () => {
+      state.orientationOverride = state.isVertical ? 'horizontal' : 'vertical';
+      resizeStage();
+    });
+
+    // --- 自訂圖片素材面板控制 ---
+    els.toggleCustomPanel.addEventListener('click', () => {
+      const isHidden = els.customPanelBody.classList.toggle('hidden');
+      els.chevronIcon.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';
+    });
+
+    function setRenderMode(mode) {
+      state.renderMode = mode;
+      const isCustom = mode === 'custom';
+      els.builtinView.classList.toggle('hidden', isCustom);
+      els.customView.classList.toggle('hidden', !isCustom);
+
+      els.modeBuiltinBtn.className = isCustom
+        ? 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition'
+        : 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-purple-600 text-white transition';
+      els.modeCustomBtn.className = isCustom
+        ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-purple-600 text-white transition'
+        : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+
+      updateDisplay();
+    }
+
+    els.modeBuiltinBtn.addEventListener('click', () => setRenderMode('builtin'));
+    els.modeCustomBtn.addEventListener('click', () => setRenderMode('custom'));
+
+    els.uploadBody.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      state.custom.bodyUrl = url;
+      els.customBodyLayer.src = url;
+      setRenderMode('custom');
+    });
+
+    els.uploadShaft.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      state.custom.shaftUrl = url;
+      els.customShaftLayer.style.backgroundImage = `url("${url}")`;
+      setRenderMode('custom');
+    });
+
+    els.shaftType.addEventListener('change', (e) => {
+      state.custom.shaftType = e.target.value;
+      updateCustomView();
+    });
+
+    els.sliderMaxExtend.addEventListener('input', (e) => {
+      state.custom.maxExtendPx = Number(e.target.value);
+      els.valMaxExtend.textContent = `${state.custom.maxExtendPx} px`;
+      updateCustomView();
+    });
+
+    els.sliderOffsetY.addEventListener('input', (e) => {
+      state.custom.offsetYPx = Number(e.target.value);
+      els.valOffsetY.textContent = `${state.custom.offsetYPx} px`;
+      updateCustomView();
+    });
+
+    els.sliderClicksRev.addEventListener('input', (e) => {
+      state.custom.clicksPerRev = Number(e.target.value);
+      els.valClicksRev.textContent = `${state.custom.clicksPerRev} 格`;
+      updateCustomView();
+    });
+
+    // --- 視窗尺寸監聽與初始化 ---
+    window.addEventListener('resize', resizeStage);
+    window.addEventListener('load', () => {
+      buildDrumStrip();
+      updateStrengthUI();
+      resizeStage();
+    });
+  </script>
+</body>
+</html>
