@@ -113,6 +113,83 @@
       animation: penVibrate 0.08s linear infinite;
     }
 
+    /* 硬轉卡榫緊繃扭動動畫 */
+    @keyframes penForceStrain {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      25% { transform: translate(-3px, -2px) rotate(-0.8deg); }
+      50% { transform: translate(3px, 2px) rotate(0.9deg); }
+      75% { transform: translate(-2px, 1px) rotate(-0.6deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+    .pen-assembly.is-forcing-strain {
+      animation: penForceStrain 0.16s ease-out;
+    }
+
+    /* 卡榫鎖定時的紅橘脈衝警示光暈 */
+    @keyframes knobLockPulse {
+      0%, 100% {
+        box-shadow:
+          inset 2px 0 4px rgba(255, 255, 255, 0.35),
+          inset -3px 0 6px rgba(0, 0, 0, 0.45),
+          0 0 14px rgba(245, 158, 11, 0.7),
+          0 0 28px rgba(239, 68, 68, 0.55);
+      }
+      50% {
+        box-shadow:
+          inset 2px 0 6px rgba(255, 255, 255, 0.55),
+          inset -3px 0 6px rgba(0, 0, 0, 0.45),
+          0 0 26px rgba(245, 158, 11, 1),
+          0 0 44px rgba(239, 68, 68, 0.9);
+      }
+    }
+    .dial-knob.force-locked {
+      cursor: pointer;
+      touch-action: manipulation;
+      border-left-color: #f59e0b;
+      overflow: visible;
+      animation: knobLockPulse 1s ease-in-out infinite;
+    }
+    .dial-knob.force-locked::after {
+      content: '';
+      position: absolute;
+      inset: -24px;
+      z-index: 20;
+    }
+
+    /* 卡榫斷裂碎片噴飛動畫 */
+    @keyframes shardFly {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) rotate(0deg) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(0.3);
+      }
+    }
+    .snap-shard {
+      position: absolute;
+      width: 7px;
+      height: 4px;
+      border-radius: 1px;
+      background: #e2e8f0;
+      box-shadow: 0 0 6px rgba(251, 191, 36, 0.9);
+      pointer-events: none;
+      animation: shardFly 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* 卡榫斷裂提示條彈出 */
+    @keyframes snapToastPop {
+      0% { opacity: 0; transform: translate(-50%, 10px) scale(0.85); }
+      15% { opacity: 1; transform: translate(-50%, 0) scale(1.04); }
+      82% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -10px) scale(0.96); }
+    }
+    #force-snap-toast.is-showing {
+      display: flex !important;
+      animation: snapToastPop 2.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
     /* ========================
        1. 左側：針頭接座與透明玻璃藥管
        ======================== */
@@ -194,6 +271,7 @@
         rgba(224, 242, 254, 0.28) 0%,
         rgba(255, 255, 255, 0.45) 45%,
         rgba(186, 230, 253, 0.24) 100%);
+      transition: width 0.12s linear;
       z-index: 1;
     }
     /* 玻璃管下方立體刻度線 */
@@ -225,6 +303,7 @@
       top: 4px;
       bottom: 4px;
       width: 38px;
+      transition: right 0.12s linear;
       z-index: 3;
       display: flex;
       align-items: center;
@@ -810,7 +889,7 @@
             <span class="hidden sm:inline-block text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-purple-500/20 text-purple-300 border border-purple-500/30">0~60格</span>
           </div>
           <p id="header-spec-subtitle" class="text-[10px] sm:text-xs text-slate-400 truncate">
-            單劑量 10 mg（60 格）｜總劑量 40 mg（4 劑）
+            單劑量 10 mg（60 格）｜4 劑 40 mg＋殘劑 10 mg（共 50 mg）
           </p>
         </div>
       </div>
@@ -818,9 +897,9 @@
       <!-- 右側規格切換、方向切換與音效開關 -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <select id="pen-strength" aria-label="選擇筆型規格" class="bg-slate-900 text-white text-[11px] sm:text-xs font-bold px-2 py-1.5 sm:px-2.5 rounded-xl border border-slate-700 focus:outline-none focus:border-purple-500 cursor-pointer">
-          <option value="2.5">2.5 mg（總10mg）</option>
-          <option value="5">5 mg（總20mg）</option>
-          <option value="10" selected>10 mg（總40mg）</option>
+          <option value="2.5">2.5 mg（含殘劑12.5mg）</option>
+          <option value="5">5 mg（含殘劑25mg）</option>
+          <option value="10" selected>10 mg（含殘劑50mg）</option>
         </select>
 
         <button id="orientation-toggle" type="button" title="切換直向／橫向" class="flex items-center gap-1 bg-slate-900 hover:bg-slate-800 text-slate-200 text-[11px] sm:text-xs font-semibold px-2 py-1.5 sm:px-2.5 rounded-xl border border-slate-700 transition cursor-pointer">
@@ -871,6 +950,34 @@
       </div>
     </section>
 
+    <!-- 本筆實際剩餘與累計已施打紀錄條 -->
+    <section class="shrink-0 bg-slate-900/80 border border-slate-800 rounded-2xl px-3 py-1.5 sm:px-4 sm:py-2 flex items-center justify-between gap-2 sm:gap-4">
+      <div class="flex-1 min-w-0 space-y-1">
+        <div class="flex items-center justify-between gap-2 text-[11px] sm:text-xs">
+          <div class="flex items-baseline gap-1 min-w-0 truncate">
+            <span id="remaining-label" class="text-slate-400 font-medium shrink-0">實際剩餘</span>
+            <span id="remaining-dose-display" class="font-mono font-black text-emerald-400 text-sm sm:text-base">50.00</span>
+            <span class="text-[10px] text-slate-400 font-semibold">mg</span>
+            <span id="remaining-clicks-display" class="text-[10px] text-slate-500 font-mono">(含殘劑 300格)</span>
+          </div>
+          <div class="flex items-baseline gap-1 shrink-0">
+            <span class="text-slate-400 font-medium">累計已打</span>
+            <span id="used-dose-display" class="font-mono font-bold text-amber-300">0.00</span>
+            <span class="text-[10px] text-slate-400 font-semibold">mg</span>
+          </div>
+        </div>
+        <div class="relative w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+          <div id="remaining-progress-bar" class="h-full w-full bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 rounded-full transition-all duration-200"></div>
+          <!-- 殘劑分界線（左側 20% = 殘劑 60 格） -->
+          <div title="左側為殘劑區（約 1 劑 / 60 格）" class="absolute top-0 bottom-0 left-[20%] w-0.5 bg-slate-950/90 z-10 pointer-events-none"></div>
+        </div>
+      </div>
+
+      <button id="btn-reset-pen" type="button" title="更換新筆並歸零本規格紀錄" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-[10px] sm:text-xs font-bold text-slate-200 transition cursor-pointer whitespace-nowrap">
+        換新筆
+      </button>
+    </section>
+
     <!-- 注射筆主互動卡片 -->
     <section class="flex-1 min-h-0 flex flex-col bg-slate-900/65 border border-slate-800/90 rounded-3xl overflow-hidden shadow-2xl">
       <!-- 互動提示與視窗狀態條 -->
@@ -883,6 +990,23 @@
 
       <!-- 注射筆互動舞台（滾輪與觸控上下滑動偵測區） -->
       <div id="stage-container">
+        <!-- 卡榫鎖定硬轉應力 HUD（達標準 4 劑上限且尚未解鎖殘劑時顯示） -->
+        <div id="force-lock-hud" class="hidden absolute top-2.5 left-1/2 -translate-x-1/2 z-20 w-[88%] max-w-xs bg-slate-950/92 backdrop-blur-md border border-amber-500/60 rounded-2xl px-3.5 py-2 shadow-xl shadow-amber-950/50 pointer-events-none">
+          <div class="flex items-center justify-between text-[11px] sm:text-xs font-bold text-amber-300 mb-1.5">
+            <span id="force-lock-text" class="truncate">🔒 卡榫鎖定！連點紫色蓋子硬轉</span>
+            <span id="force-lock-count" class="font-mono text-white shrink-0 ml-2">0 / 8</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+            <div id="force-lock-bar" class="h-full w-0 bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 rounded-full transition-all duration-100"></div>
+          </div>
+        </div>
+
+        <!-- 卡榫轉斷解鎖殘劑提示與碎片層 -->
+        <div id="force-snap-toast" class="hidden absolute top-1/2 left-1/2 z-30 items-center gap-2 px-4 py-2 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-slate-950 font-black text-xs sm:text-sm shadow-2xl border-2 border-amber-200 pointer-events-none whitespace-nowrap">
+          <span>💥 喀嚓！卡榫已轉斷，成功解鎖殘劑！</span>
+        </div>
+        <div id="snap-shards-layer" class="absolute inset-0 z-30 pointer-events-none overflow-hidden"></div>
+
         <!-- 注射中狀態浮動 HUD -->
         <div id="injection-hud" class="hidden absolute top-2.5 left-1/2 -translate-x-1/2 z-20 w-[88%] max-w-xs bg-slate-950/90 backdrop-blur-md border border-emerald-500/50 rounded-2xl px-3.5 py-2 shadow-xl shadow-emerald-950/50 pointer-events-none">
           <div class="flex items-center justify-between text-[11px] sm:text-xs font-bold text-emerald-300 mb-1.5">
@@ -918,7 +1042,7 @@
 
             <!-- 2. 透明玻璃藥管 -->
             <div class="cartridge">
-              <div class="cartridge-liquid"></div>
+              <div id="cartridge-liquid" class="cartridge-liquid"></div>
               <div class="cartridge-ticks">
                 <span class="tall"></span>
                 <span class="short"></span>
@@ -928,7 +1052,7 @@
                 <span class="short"></span>
                 <span class="tall"></span>
               </div>
-              <div class="rubber-plunger">
+              <div id="rubber-plunger" class="rubber-plunger">
                 <div class="plunger-cone"></div>
                 <div class="plunger-body"></div>
               </div>
@@ -1102,7 +1226,11 @@
     </div>
   </div>
 
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
     (function () {
       'use strict';
 
@@ -1110,17 +1238,25 @@
       // 1. 規格常數與狀態定義
       // ========================
       const MAX_CLICKS = 60;
+      const STANDARD_PEN_CLICKS = 240; // 標準 4 劑（4 × 60 格 = 240 格）
+      const RESIDUAL_CLICKS = 60;      // 殘劑（約 1 劑 / 0.6 mL = 60 格）
+      const MAX_PEN_CLICKS = STANDARD_PEN_CLICKS + RESIDUAL_CLICKS; // 含殘劑總計 300 格（5 劑）
+      const FORCE_TAP_TARGET = 8;      // 硬轉轉斷卡榫所需的連續點擊次數
+      const LOCAL_STORAGE_KEY = 'mm_kwikpen_used_clicks_v1';
+      const LOCAL_UNLOCK_KEY = 'mm_kwikpen_residual_unlocked_v1';
       const FULL_DOSE_ML = 0.6;
       const AUTO_PORTRAIT_BREAKPOINT = 680;
       const DRUM_ITEM_HEIGHT = 12; // 視窗滾輪每格高度（px）
       const MAX_EXTEND_PX = 166;   // 60 格時轉軸伸出總長度（px）
       const CLICKS_PER_REV = 15;   // 每旋轉一圈（360°）對應 15 格（60 格共轉 4 圈）
 
-      // 各筆型規格（2.5mg / 5mg / 10mg，預設 10mg / 總劑量 40mg）
+      // 各筆型規格（2.5mg / 5mg / 10mg，含標準 4 劑＋殘劑 1 劑）
       const STRENGTH_CONFIG = {
         '2.5': {
           singleDose: 2.5,
           totalDose: 10,
+          residualDose: 2.5,
+          totalWithResidual: 12.5,
           labelBadgeText: '2.5',
           badgeColor: '#64748b',
           doseTextClass: 'text-slate-300',
@@ -1133,6 +1269,8 @@
         '5': {
           singleDose: 5,
           totalDose: 20,
+          residualDose: 5,
+          totalWithResidual: 25,
           labelBadgeText: '5',
           badgeColor: '#6d28d9',
           doseTextClass: 'text-purple-400',
@@ -1145,6 +1283,8 @@
         '10': {
           singleDose: 10,
           totalDose: 40,
+          residualDose: 10,
+          totalWithResidual: 50,
           labelBadgeText: '10',
           badgeColor: '#db2777',
           doseTextClass: 'text-pink-400',
@@ -1174,10 +1314,24 @@
         injectTotalClicks: 0,
         injectTimer: null,
         ahssTimer: null,
+        usedClicksByStrength: { '2.5': 0, '5': 0, '10': 0 }, // 各筆型累計已施打格數
+        residualUnlockedByStrength: { '2.5': false, '5': false, '10': false }, // 各筆型是否已硬轉轉斷卡榫解鎖殘劑
+        forceTapCount: 0,
+        strainTimer: null,
+        snapToastTimer: null,
+        resetConfirmArmed: false,
+        resetConfirmTimer: null,
         audioCtx: null,
         audioUnlocked: false,
         audioBuffers: { up: null, down: null }
       };
+
+      // 持久化儲存服務狀態
+      const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+      let db = null;
+      let auth = null;
+      let currentUser = null;
+      let unsubUsage = null;
 
       // DOM 參照
       const els = {
@@ -1201,6 +1355,14 @@
         clickDisplay: document.getElementById('click-display'),
         doseDisplay: document.getElementById('dose-display'),
         volumeDisplay: document.getElementById('volume-display'),
+        remainingLabel: document.getElementById('remaining-label'),
+        remainingDoseDisplay: document.getElementById('remaining-dose-display'),
+        remainingClicksDisplay: document.getElementById('remaining-clicks-display'),
+        usedDoseDisplay: document.getElementById('used-dose-display'),
+        remainingProgressBar: document.getElementById('remaining-progress-bar'),
+        btnResetPen: document.getElementById('btn-reset-pen'),
+        cartridgeLiquid: document.getElementById('cartridge-liquid'),
+        rubberPlunger: document.getElementById('rubber-plunger'),
         gestureHint: document.getElementById('gesture-hint'),
         windowStatusBadge: document.getElementById('window-status-badge'),
 
@@ -1220,6 +1382,13 @@
         penLabelBadge: document.getElementById('pen-label-badge'),
         penLabelBadgeNum: document.getElementById('pen-label-badge-num'),
 
+        forceLockHud: document.getElementById('force-lock-hud'),
+        forceLockText: document.getElementById('force-lock-text'),
+        forceLockCount: document.getElementById('force-lock-count'),
+        forceLockBar: document.getElementById('force-lock-bar'),
+        forceSnapToast: document.getElementById('force-snap-toast'),
+        snapShardsLayer: document.getElementById('snap-shards-layer'),
+
         injectionHud: document.getElementById('injection-hud'),
         injectionHudTitle: document.getElementById('injection-hud-title'),
         injectionHudDose: document.getElementById('injection-hud-dose'),
@@ -1238,6 +1407,118 @@
 
         ahssOverlay: document.getElementById('ahss-overlay')
       };
+
+      // ========================
+      // 1.5 自動保存與同步施打紀錄（本地 localStorage + 雲端備份）
+      // ========================
+      function loadLocalUsage() {
+        try {
+          const raw = window.localStorage.getItem(LOCAL_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              ['2.5', '5', '10'].forEach((k) => {
+                const val = Number(parsed[k]);
+                if (!Number.isNaN(val) && val >= 0) {
+                  state.usedClicksByStrength[k] = val;
+                }
+              });
+            }
+          }
+          const rawUnlock = window.localStorage.getItem(LOCAL_UNLOCK_KEY);
+          if (rawUnlock) {
+            const parsedUnlock = JSON.parse(rawUnlock);
+            if (parsedUnlock && typeof parsedUnlock === 'object') {
+              ['2.5', '5', '10'].forEach((k) => {
+                state.residualUnlockedByStrength[k] = Boolean(parsedUnlock[k]);
+              });
+            }
+          }
+        } catch (err) {
+          // 忽略本地儲存讀取例外
+        }
+      }
+
+      function saveLocalUsage() {
+        try {
+          window.localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state.usedClicksByStrength));
+          window.localStorage.setItem(LOCAL_UNLOCK_KEY, JSON.stringify(state.residualUnlockedByStrength));
+        } catch (err) {
+          // 忽略本地儲存寫入例外
+        }
+      }
+
+      async function initStorage() {
+        loadLocalUsage();
+        try {
+          if (typeof __firebase_config === 'undefined' || !__firebase_config) return;
+          const firebaseConfig = typeof __firebase_config === 'string'
+            ? JSON.parse(__firebase_config)
+            : __firebase_config;
+
+          const app = initializeApp(firebaseConfig);
+          auth = getAuth(app);
+          db = getFirestore(app);
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+
+          currentUser = auth.currentUser;
+          if (!currentUser) return;
+
+          const usageDocRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'penUsage', 'records');
+          if (unsubUsage) unsubUsage();
+          unsubUsage = onSnapshot(
+            usageDocRef,
+            (snap) => {
+              if (!snap.exists()) return;
+              const data = snap.data();
+              if (data && data.usedClicksByStrength) {
+                ['2.5', '5', '10'].forEach((k) => {
+                  const val = Number(data.usedClicksByStrength[k]);
+                  if (!Number.isNaN(val) && val >= 0) {
+                    state.usedClicksByStrength[k] = val;
+                  }
+                });
+              }
+              if (data && data.residualUnlockedByStrength) {
+                ['2.5', '5', '10'].forEach((k) => {
+                  state.residualUnlockedByStrength[k] = Boolean(data.residualUnlockedByStrength[k]);
+                });
+              }
+              saveLocalUsage();
+              updateUI();
+            },
+            (err) => {
+              console.error('同步施打紀錄失敗:', err);
+            }
+          );
+        } catch (err) {
+          console.error('初始化紀錄儲存失敗:', err);
+        }
+      }
+
+      async function saveUsageRecord() {
+        saveLocalUsage();
+        if (!db || !currentUser) return;
+        try {
+          const usageDocRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'penUsage', 'records');
+          await setDoc(
+            usageDocRef,
+            {
+              usedClicksByStrength: { ...state.usedClicksByStrength },
+              residualUnlockedByStrength: { ...state.residualUnlockedByStrength },
+              updatedAt: Date.now()
+            },
+            { merge: true }
+          );
+        } catch (err) {
+          console.error('保存施打紀錄失敗:', err);
+        }
+      }
 
       // ========================
       // 2. Web Audio API 機械音效與「阿嘶」音效引擎
@@ -1374,6 +1655,95 @@
           gain.connect(ctx.destination);
           osc.start(now);
           osc.stop(now + 0.028);
+        } catch (err) {
+          // 忽略播放失敗
+        }
+      }
+
+      // 硬轉卡榫時的塑膠緊繃嘎吱聲（隨應力升高音調微升）
+      function playCreakSound(stressRatio = 0.5) {
+        if (!state.soundEnabled) return;
+        try {
+          const ctx = ensureAudioContext();
+          if (!ctx) return;
+          if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          osc.type = 'sawtooth';
+          const baseFreq = 190 + stressRatio * 240;
+          osc.frequency.setValueAtTime(baseFreq, now);
+          osc.frequency.linearRampToValueAtTime(baseFreq * 1.38, now + 0.055);
+          osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.72, now + 0.11);
+
+          const bp = ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.setValueAtTime(900 + stressRatio * 900, now);
+          bp.Q.value = 3.2;
+
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.26, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.115);
+
+          osc.connect(bp);
+          bp.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.12);
+        } catch (err) {
+          // 忽略播放失敗
+        }
+      }
+
+      // 轉斷卡榫瞬間的清脆塑膠「喀嚓！」斷裂聲
+      function playSnapSound() {
+        if (!state.soundEnabled) return;
+        try {
+          const ctx = ensureAudioContext();
+          if (!ctx) return;
+          if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+
+          const now = ctx.currentTime;
+
+          // 1) 高能短促塑膠斷裂噪音脈衝
+          const snapLen = Math.floor(ctx.sampleRate * 0.075);
+          const snapBuf = ctx.createBuffer(1, snapLen, ctx.sampleRate);
+          const data = snapBuf.getChannelData(0);
+          for (let i = 0; i < snapLen; i++) {
+            const env = Math.exp(-i / (ctx.sampleRate * 0.009));
+            data[i] = (Math.random() * 2 - 1) * env;
+          }
+          const noiseSrc = ctx.createBufferSource();
+          noiseSrc.buffer = snapBuf;
+
+          const hp = ctx.createBiquadFilter();
+          hp.type = 'highpass';
+          hp.frequency.setValueAtTime(1400, now);
+
+          const noiseGain = ctx.createGain();
+          noiseGain.gain.setValueAtTime(0.85, now);
+          noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+
+          noiseSrc.connect(hp);
+          hp.connect(noiseGain);
+          noiseGain.connect(ctx.destination);
+          noiseSrc.start(now);
+
+          // 2) 筆管回彈清脆餘音
+          const osc = ctx.createOscillator();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(2200, now);
+          osc.frequency.exponentialRampToValueAtTime(360, now + 0.09);
+
+          const oscGain = ctx.createGain();
+          oscGain.gain.setValueAtTime(0.45, now);
+          oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+
+          osc.connect(oscGain);
+          oscGain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.1);
         } catch (err) {
           // 忽略播放失敗
         }
@@ -1615,7 +1985,7 @@
       function renderStrengthUI() {
         const cfg = STRENGTH_CONFIG[state.strengthKey] || STRENGTH_CONFIG['10'];
 
-        els.headerSpecSubtitle.textContent = `單劑量 ${cfg.singleDose} mg（60 格）｜總劑量 ${cfg.totalDose} mg（4 劑）`;
+        els.headerSpecSubtitle.textContent = `單劑量 ${cfg.singleDose} mg（60 格）｜4 劑 ${cfg.totalDose} mg＋殘劑 ${cfg.residualDose} mg（共 ${cfg.totalWithResidual} mg）`;
         els.penLabelZhSub.textContent = `${cfg.singleDose}毫克/0.6毫升`;
         els.penLabelBadgeNum.textContent = cfg.labelBadgeText;
         els.penLabelBadge.style.backgroundColor = cfg.badgeColor;
@@ -1643,17 +2013,95 @@
       function updateUI() {
         const c = state.clicks;
         const cfg = STRENGTH_CONFIG[state.strengthKey] || STRENGTH_CONFIG['10'];
+        const usedClicks = state.usedClicksByStrength[state.strengthKey] || 0;
+        const residualUnlocked = Boolean(state.residualUnlockedByStrength[state.strengthKey]);
+        const stopperLocked = isStopperLocked();
+        const maxTurnable = getMaxTurnableClicks();
+
+        // 1. 精準計算目前轉出劑量與體積，更新頂部數據卡片與滑桿
         const doseMg = (cfg.singleDose * c) / MAX_CLICKS;
         const volumeCc = (FULL_DOSE_ML * c) / MAX_CLICKS;
 
-        // 1. 數值與滑桿
         els.clickDisplay.textContent = String(c);
         els.doseDisplay.textContent = doseMg.toFixed(2);
         els.volumeDisplay.textContent = volumeCc.toFixed(2);
         els.clickSlider.value = String(c);
+        els.clickSlider.disabled = stopperLocked || maxTurnable === 0;
+        els.btnMinus.disabled = stopperLocked || maxTurnable === 0;
+        els.btnPlus.disabled = stopperLocked || maxTurnable === 0;
+
+        // 1.5 本筆實際剩餘（標準 4 劑上限 + 殘劑鎖定／解鎖狀態）+ 玻璃藥管活塞視覺連動
+        const usedDoseMg = (cfg.singleDose * usedClicks) / MAX_CLICKS;
+        const standardRemainingClicks = Math.max(0, STANDARD_PEN_CLICKS - usedClicks);
+        const totalRemainingClicks = Math.max(0, MAX_PEN_CLICKS - usedClicks);
+        const displayRemainingClicks = residualUnlocked ? totalRemainingClicks : standardRemainingClicks;
+        const displayRemainingDoseMg = (cfg.singleDose * displayRemainingClicks) / MAX_CLICKS;
+        const remainRatio = totalRemainingClicks / MAX_PEN_CLICKS;
+
+        if (els.remainingLabel) {
+          if (totalRemainingClicks === 0) {
+            els.remainingLabel.textContent = '已全數用完';
+            els.remainingLabel.className = 'font-medium shrink-0 text-rose-400';
+          } else if (stopperLocked) {
+            els.remainingLabel.textContent = '卡榫鎖定';
+            els.remainingLabel.className = 'font-bold shrink-0 text-amber-400';
+          } else if (residualUnlocked && usedClicks >= STANDARD_PEN_CLICKS) {
+            els.remainingLabel.textContent = '殘劑剩餘';
+            els.remainingLabel.className = 'font-bold shrink-0 text-amber-300';
+          } else {
+            els.remainingLabel.textContent = '標準剩餘';
+            els.remainingLabel.className = 'font-medium shrink-0 text-slate-400';
+          }
+        }
+        if (els.remainingDoseDisplay) {
+          els.remainingDoseDisplay.textContent = displayRemainingDoseMg.toFixed(2);
+          els.remainingDoseDisplay.className = `font-mono font-black text-sm sm:text-base ${
+            totalRemainingClicks === 0
+              ? 'text-rose-400'
+              : (stopperLocked || (residualUnlocked && usedClicks >= STANDARD_PEN_CLICKS)
+                ? 'text-amber-400'
+                : 'text-emerald-400')
+          }`;
+        }
+        if (els.remainingClicksDisplay) {
+          if (totalRemainingClicks === 0) {
+            els.remainingClicksDisplay.textContent = '(含殘劑已空，請換新筆)';
+          } else if (stopperLocked) {
+            els.remainingClicksDisplay.textContent = '(4劑已完｜🔒 殘劑鎖定)';
+          } else if (residualUnlocked) {
+            els.remainingClicksDisplay.textContent = `(🔓 破榫剩 ${totalRemainingClicks}格)`;
+          } else {
+            els.remainingClicksDisplay.textContent = `(${standardRemainingClicks}格｜殘劑鎖定)`;
+          }
+        }
+        if (els.usedDoseDisplay) {
+          els.usedDoseDisplay.textContent = usedDoseMg.toFixed(2);
+        }
+        if (els.remainingProgressBar) {
+          els.remainingProgressBar.style.width = `${(remainRatio * 100).toFixed(1)}%`;
+          els.remainingProgressBar.className = `h-full rounded-full transition-all duration-200 ${
+            totalRemainingClicks === 0
+              ? 'bg-rose-500'
+              : (stopperLocked
+                ? 'bg-gradient-to-r from-rose-500 to-amber-500'
+                : (residualUnlocked && usedClicks >= STANDARD_PEN_CLICKS
+                  ? 'bg-gradient-to-r from-amber-500 to-orange-400'
+                  : 'bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400'))
+          }`;
+        }
+        if (els.rubberPlunger && els.cartridgeLiquid) {
+          const usedRatio = Math.min(1, usedClicks / MAX_PEN_CLICKS);
+          const plungerShiftPx = usedRatio * 150;
+          els.rubberPlunger.style.right = `${(4 + plungerShiftPx).toFixed(1)}px`;
+          els.cartridgeLiquid.style.width = `${Math.max(18, 178 - plungerShiftPx).toFixed(1)}px`;
+        }
 
         // 2. 視窗狀態徽章
-        if (c === 0) {
+        if (stopperLocked) {
+          els.windowStatusBadge.textContent = '🔒 卡榫鎖定（需硬轉解鎖殘劑）';
+        } else if (totalRemainingClicks === 0) {
+          els.windowStatusBadge.textContent = '藥液已用盡（請換新筆）';
+        } else if (c === 0) {
           els.windowStatusBadge.textContent = '視窗顯示：0';
         } else if (c === 2) {
           els.windowStatusBadge.textContent = '視窗顯示：長線（第 2 格・排氣位置）';
@@ -1663,47 +2111,79 @@
           els.windowStatusBadge.textContent = `視窗顯示：刻度線（第 ${c} 格）`;
         }
 
-        // 3. 視窗滾輪位移（精準置中於 38px 高度的視窗內）
-        const viewportCenterOffset = 13; // (38 - 12) / 2
-        const drumY = viewportCenterOffset - c * DRUM_ITEM_HEIGHT;
-        els.drumStrip.style.transform = `translateY(${drumY}px)`;
+        // 3. 劑量視窗刻度滾輪對齊（視窗高度 38px，中心為 19px；每格高 12px）
+        if (els.drumStrip) {
+          const drumOffsetY = 19 - (c * DRUM_ITEM_HEIGHT + DRUM_ITEM_HEIGHT / 2);
+          els.drumStrip.style.transform = `translateY(${drumOffsetY}px)`;
+        }
 
-        // 4. 轉軸伸出距離與同步旋轉視覺
-        const ratio = c / MAX_CLICKS;
-        const extendX = ratio * MAX_EXTEND_PX;
-        // 0 格時轉軸藏於筆身後方（-MAX_EXTEND_PX），60 格時完全伸出（0px）
-        const carriageX = -MAX_EXTEND_PX + extendX;
-        els.dialCarriage.style.transform = `translateX(${carriageX.toFixed(2)}px)`;
+        // 4. 螺旋轉軸與紫色蓋子伸縮＋自轉紋理＋桌面投影同步
+        const extendPx = (c / MAX_CLICKS) * MAX_EXTEND_PX;
+        if (els.dialCarriage) {
+          // 0 格時轉軸收進筆身（-178px），60 格時完整伸出（-12px），施打推進時會逐格縮回
+          els.dialCarriage.style.transform = `translateX(${(-178 + extendPx).toFixed(2)}px)`;
+        }
+        if (els.penGroundShadow) {
+          els.penGroundShadow.style.width = `${(650 + extendPx).toFixed(1)}px`;
+        }
 
-        // 螺旋溝槽、黑色刻度、紫色防滑紋理同步垂直循環平移模擬 3D 自轉
-        const rotOffset = ((c % CLICKS_PER_REV) / CLICKS_PER_REV) * 64;
-        els.dialSpiralTexture.style.transform = `translateY(${rotOffset.toFixed(2)}px)`;
-        els.dialTicksTexture.style.transform = `translateY(${(rotOffset * 0.85).toFixed(2)}px)`;
-        els.knobRidges.style.transform = `translateY(${(rotOffset * 1.1).toFixed(2)}px)`;
+        const spiralShift = (c * 5.5) % 31;
+        if (els.dialSpiralTexture) {
+          els.dialSpiralTexture.style.transform = `translateY(${spiralShift.toFixed(2)}px)`;
+        }
+        if (els.dialTicksTexture) {
+          els.dialTicksTexture.style.transform = `translateY(${spiralShift.toFixed(2)}px)`;
+        }
+        if (els.knobRidges) {
+          const ridgeShift = (c * 4.5) % 16;
+          els.knobRidges.style.transform = `translateY(${ridgeShift.toFixed(2)}px)`;
+        }
+        if (els.dialZeroMark) {
+          const rev = c / CLICKS_PER_REV;
+          const zeroRad = ((rev * 360) % 360) * (Math.PI / 180);
+          const zeroY = Math.sin(zeroRad) * 26;
+          const zeroVis = Math.max(0, Math.cos(zeroRad));
+          els.dialZeroMark.style.transform = `translateY(calc(-50% + ${zeroY.toFixed(1)}px)) scaleY(${(0.45 + 0.55 * zeroVis).toFixed(2)})`;
+          els.dialZeroMark.style.opacity = (zeroVis * 0.9).toFixed(2);
+        }
 
-        // 轉軸末端 0 標記隨角度循環出現
-        const angleRad = (c / CLICKS_PER_REV) * Math.PI * 2;
-        const zeroY = Math.sin(angleRad) * 28;
-        const zeroOpacity = Math.max(0, Math.cos(angleRad));
-        els.dialZeroMark.style.transform = `translateY(calc(-50% + ${zeroY.toFixed(1)}px))`;
-        els.dialZeroMark.style.opacity = zeroOpacity.toFixed(2);
-
-        // 投影隨伸出拉長
-        els.penGroundShadow.style.width = `${(620 + extendX).toFixed(0)}px`;
-
-        // 5. 快速按鈕高亮
+        // 5. 快速按鈕高亮與鎖定狀態
         const quickBtns = els.quickJumpContainer.querySelectorAll('.quick-jump-btn');
         quickBtns.forEach((btn) => {
-          const isActive = Number(btn.dataset.clicks) === c;
+          const btnClicks = Number(btn.dataset.clicks);
+          const isActive = btnClicks === c && !stopperLocked;
+          btn.disabled = stopperLocked || (btnClicks > 0 && maxTurnable === 0);
+          btn.classList.toggle('opacity-40', btn.disabled);
           btn.classList.toggle('bg-purple-600', isActive);
           btn.classList.toggle('border-purple-400', isActive);
           btn.classList.toggle('text-white', isActive);
         });
 
-        // 6. 更新紫色蓋子可壓狀態、注射 HUD 與「開始注射」按鈕
+        // 6. 更新紫色蓋子狀態（卡榫鎖定硬轉 / 注射模式壓蓋）、HUD 與底部按鈕
         if (els.dialKnob) {
+          els.dialKnob.classList.toggle('force-locked', stopperLocked && !state.injectMode);
           els.dialKnob.classList.toggle('inject-ready', state.injectMode && c > 0 && !state.isInjecting);
           els.dialKnob.classList.toggle('is-pressed', state.isInjecting);
+        }
+
+        if (els.forceLockHud) {
+          if (stopperLocked && !state.injectMode) {
+            els.forceLockHud.classList.remove('hidden');
+            const pct = (state.forceTapCount / FORCE_TAP_TARGET) * 100;
+            els.forceLockBar.style.width = `${pct.toFixed(1)}%`;
+            els.forceLockCount.textContent = `${state.forceTapCount} / ${FORCE_TAP_TARGET}`;
+            if (state.forceTapCount === 0) {
+              els.forceLockText.textContent = `🔒 已打滿 ${cfg.totalDose}mg！連點紫色蓋子硬轉`;
+            } else if (state.forceTapCount < 4) {
+              els.forceLockText.textContent = '💪 卡住了！繼續用力連續點擊！';
+            } else if (state.forceTapCount < FORCE_TAP_TARGET - 1) {
+              els.forceLockText.textContent = '🔥 嘎吱作響！卡榫快轉斷了！';
+            } else {
+              els.forceLockText.textContent = '⚡ 最後一下！用力轉斷卡榫！';
+            }
+          } else {
+            els.forceLockHud.classList.add('hidden');
+          }
         }
 
         if (state.injectMode && els.injectionHudTitle && els.injectModeHint) {
@@ -1719,7 +2199,15 @@
         }
 
         if (els.btnInject && els.btnInjectLabel) {
-          if (c > 0) {
+          if (stopperLocked) {
+            els.btnInject.disabled = false;
+            els.btnInject.className = 'select-none w-full py-2.5 sm:py-3 px-4 rounded-xl sm:rounded-2xl font-black text-xs sm:text-sm transition-all duration-100 flex items-center justify-center gap-2 bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 hover:brightness-110 active:scale-[0.96] text-slate-950 shadow-lg shadow-orange-950/60 border border-amber-300 cursor-pointer';
+            els.btnInjectLabel.textContent = `💪 連續點擊硬轉卡榫（${state.forceTapCount}/${FORCE_TAP_TARGET}）解鎖殘劑 ${cfg.residualDose}mg`;
+          } else if (totalRemainingClicks === 0) {
+            els.btnInject.disabled = true;
+            els.btnInject.className = 'select-none w-full py-2.5 sm:py-3 px-4 rounded-xl sm:rounded-2xl font-bold text-xs sm:text-sm transition-all duration-200 flex items-center justify-center gap-2 bg-slate-800 text-rose-400 border border-rose-500/40 cursor-not-allowed';
+            els.btnInjectLabel.textContent = '本支筆含殘劑已全數用完，請點擊上方「換新筆」';
+          } else if (c > 0) {
             els.btnInject.disabled = false;
             els.btnInject.className = 'select-none w-full py-2.5 sm:py-3 px-4 rounded-xl sm:rounded-2xl font-bold text-xs sm:text-sm transition-all duration-200 flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 hover:brightness-110 active:scale-[0.98] text-slate-950 shadow-lg shadow-emerald-900/40 border border-emerald-300/60 cursor-pointer';
             els.btnInjectLabel.textContent = `開始注射（${c} 格・${doseMg.toFixed(2)} mg / ${volumeCc.toFixed(2)} cc）`;
@@ -1731,14 +2219,108 @@
         }
       }
 
-      // 設定格數（到達 0 或 60 格邊界繼續轉動時，不觸發音效也不觸發震動）
+      // 判斷目前筆型是否正處於「標準 4 劑打完、卡榫鎖定殘劑」狀態
+      function isStopperLocked() {
+        const used = state.usedClicksByStrength[state.strengthKey] || 0;
+        const unlocked = Boolean(state.residualUnlockedByStrength[state.strengthKey]);
+        return used >= STANDARD_PEN_CLICKS && !unlocked;
+      }
+
+      // 取得目前最多可轉出的格數（未破榫時上限為標準 240 格，破榫後上限為含殘劑 300 格）
+      function getMaxTurnableClicks() {
+        const used = state.usedClicksByStrength[state.strengthKey] || 0;
+        const unlocked = Boolean(state.residualUnlockedByStrength[state.strengthKey]);
+        const limitTotal = unlocked ? MAX_PEN_CLICKS : STANDARD_PEN_CLICKS;
+        return Math.max(0, Math.min(MAX_CLICKS, limitTotal - used));
+      }
+
+      // 噴出塑膠卡榫斷裂碎片特效
+      function spawnSnapShards() {
+        if (!els.snapShardsLayer || !els.dialKnob || !els.stageContainer) return;
+        const stageRect = els.stageContainer.getBoundingClientRect();
+        const knobRect = els.dialKnob.getBoundingClientRect();
+        const originX = knobRect.left - stageRect.left + knobRect.width / 2;
+        const originY = knobRect.top - stageRect.top + knobRect.height / 2;
+
+        const colors = ['#f8fafc', '#fbbf24', '#f97316', '#cbd5e1', '#a855f7'];
+        for (let i = 0; i < 14; i++) {
+          const shard = document.createElement('div');
+          shard.className = 'snap-shard';
+          const angle = (Math.PI * 2 * i) / 14 + (Math.random() - 0.5) * 0.4;
+          const dist = 42 + Math.random() * 68;
+          const dx = Math.cos(angle) * dist;
+          const dy = Math.sin(angle) * dist;
+          const rot = `${Math.round((Math.random() - 0.5) * 540)}deg`;
+
+          shard.style.left = `${originX}px`;
+          shard.style.top = `${originY}px`;
+          shard.style.background = colors[i % colors.length];
+          shard.style.setProperty('--dx', `${dx.toFixed(1)}px`);
+          shard.style.setProperty('--dy', `${dy.toFixed(1)}px`);
+          shard.style.setProperty('--rot', rot);
+
+          els.snapShardsLayer.appendChild(shard);
+          setTimeout(() => shard.remove(), 700);
+        }
+      }
+
+      // 連續點擊硬轉卡榫處理（達 8 下轉斷卡榫解鎖殘劑）
+      function handleForceTap(e) {
+        if (e && e.cancelable) e.preventDefault();
+        if (!isStopperLocked() || state.injectMode || state.isInjecting) return;
+
+        unlockAudio();
+        state.forceTapCount += 1;
+
+        // 筆身緊繃震動視覺
+        if (els.penAssembly) {
+          els.penAssembly.classList.remove('is-forcing-strain');
+          void els.penAssembly.offsetWidth;
+          els.penAssembly.classList.add('is-forcing-strain');
+          if (state.strainTimer) clearTimeout(state.strainTimer);
+          state.strainTimer = setTimeout(() => {
+            if (els.penAssembly) els.penAssembly.classList.remove('is-forcing-strain');
+          }, 180);
+        }
+
+        if (state.forceTapCount < FORCE_TAP_TARGET) {
+          const ratio = state.forceTapCount / FORCE_TAP_TARGET;
+          playCreakSound(ratio);
+          triggerHaptic(22 + Math.round(ratio * 24));
+          updateUI();
+        } else {
+          // 轉斷卡榫！解鎖殘劑（60 格 / 1 劑）
+          state.residualUnlockedByStrength[state.strengthKey] = true;
+          state.forceTapCount = 0;
+
+          playSnapSound();
+          triggerHaptic([65, 35, 130]);
+          spawnSnapShards();
+          saveUsageRecord();
+
+          if (els.forceSnapToast) {
+            if (state.snapToastTimer) clearTimeout(state.snapToastTimer);
+            els.forceSnapToast.classList.remove('is-showing');
+            void els.forceSnapToast.offsetWidth;
+            els.forceSnapToast.classList.add('is-showing');
+            state.snapToastTimer = setTimeout(() => {
+              els.forceSnapToast.classList.remove('is-showing');
+            }, 2450);
+          }
+
+          updateUI();
+        }
+      }
+
+      // 設定格數（到達 0 或目前可用上限邊界繼續轉動時，不觸發音效也不觸發震動）
       function setClicks(nextValue, withFeedback = true, fromInjection = false) {
         if ((state.injectMode || state.isInjecting) && !fromInjection) return;
 
-        const clamped = Math.max(0, Math.min(MAX_CLICKS, Math.round(nextValue)));
+        const maxAllowed = fromInjection ? MAX_CLICKS : getMaxTurnableClicks();
+        const clamped = Math.max(0, Math.min(maxAllowed, Math.round(nextValue)));
         const delta = clamped - state.clicks;
 
-        // 已經在 0 格或 60 格到底時，靜音且無震動
+        // 已經在 0 格或上限到底時，靜音且無震動
         if (delta === 0) return;
 
         if (!fromInjection) {
@@ -1817,6 +2399,8 @@
           if (!state.isInjecting) return;
 
           if (state.clicks > 0) {
+            state.usedClicksByStrength[state.strengthKey] =
+              (state.usedClicksByStrength[state.strengthKey] || 0) + 1;
             setClicks(state.clicks - 1, true, true);
             const progress = ((totalClicks - state.clicks) / totalClicks) * 100;
             if (els.injectionHudBar) els.injectionHudBar.style.width = `${progress.toFixed(1)}%`;
@@ -1844,6 +2428,9 @@
 
         state.isInjecting = false;
         if (els.penAssembly) els.penAssembly.classList.remove('is-injecting-shake');
+
+        // 每次暫停或完針時自動保存累計施打紀錄
+        saveUsageRecord();
 
         if (completed || state.clicks === 0) {
           state.injectMode = false;
@@ -1965,9 +2552,15 @@
           setClicks(Number(e.target.value), true);
         });
 
-        // 開始注射按鈕：隱藏所有控制列，進入手動壓蓋注射模式
+        // 開始注射按鈕：若卡榫鎖定則作為硬轉點擊按鈕，否則進入手動壓蓋注射模式
         if (els.btnInject) {
-          els.btnInject.addEventListener('click', enterInjectMode);
+          els.btnInject.addEventListener('click', (e) => {
+            if (isStopperLocked()) {
+              handleForceTap(e);
+            } else {
+              enterInjectMode();
+            }
+          });
         }
 
         // 返回調整按鈕：中途退出注射模式
@@ -1975,12 +2568,19 @@
           els.btnCancelInject.addEventListener('click', exitInjectMode);
         }
 
-        // 紫色蓋子長按注射（同時相容滑鼠與手機觸控）
+        // 紫色蓋子：卡榫鎖定時連續點擊硬轉；注射模式時長按推藥
         if (els.dialKnob) {
           els.dialKnob.addEventListener('touchstart', (e) => {
-            if (state.injectMode && state.clicks > 0) e.stopPropagation();
+            if ((state.injectMode && state.clicks > 0) || isStopperLocked()) {
+              e.stopPropagation();
+            }
           }, { passive: true });
           els.dialKnob.addEventListener('pointerdown', (e) => {
+            if (isStopperLocked() && !state.injectMode) {
+              e.stopPropagation();
+              handleForceTap(e);
+              return;
+            }
             if (!state.injectMode || state.clicks <= 0) return;
             e.stopPropagation();
             beginPressInjection(e);
@@ -1997,8 +2597,46 @@
         els.penStrength.addEventListener('change', (e) => {
           if (state.injectMode || state.isInjecting) return;
           state.strengthKey = e.target.value;
+          state.forceTapCount = 0;
+          state.clicks = Math.min(state.clicks, getMaxTurnableClicks());
+          resetPenConfirmState();
           renderStrengthUI();
         });
+
+        // 換新筆（兩段式點擊確認，避免誤觸歸零）
+        function resetPenConfirmState() {
+          state.resetConfirmArmed = false;
+          if (state.resetConfirmTimer) {
+            clearTimeout(state.resetConfirmTimer);
+            state.resetConfirmTimer = null;
+          }
+          if (els.btnResetPen) {
+            els.btnResetPen.textContent = '換新筆';
+            els.btnResetPen.className = 'shrink-0 px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-[10px] sm:text-xs font-bold text-slate-200 transition cursor-pointer whitespace-nowrap';
+          }
+        }
+
+        if (els.btnResetPen) {
+          els.btnResetPen.addEventListener('click', () => {
+            if (state.injectMode || state.isInjecting) return;
+            unlockAudio();
+
+            if (!state.resetConfirmArmed) {
+              state.resetConfirmArmed = true;
+              els.btnResetPen.textContent = '確定歸零？';
+              els.btnResetPen.className = 'shrink-0 px-2.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-95 border border-rose-400 text-[10px] sm:text-xs font-bold text-white transition cursor-pointer whitespace-nowrap';
+              state.resetConfirmTimer = setTimeout(resetPenConfirmState, 3000);
+            } else {
+              state.usedClicksByStrength[state.strengthKey] = 0;
+              state.residualUnlockedByStrength[state.strengthKey] = false;
+              state.forceTapCount = 0;
+              state.clicks = 0;
+              resetPenConfirmState();
+              updateUI();
+              saveUsageRecord();
+            }
+          });
+        }
 
         // 手動切換直／橫向
         els.orientationToggle.addEventListener('click', () => {
@@ -2053,7 +2691,13 @@
           }
 
           setPreloaderProgress(55, '預先合成機械棘輪音效...');
-          await preloadAudioBuffers();
+          await Promise.all([
+            preloadAudioBuffers(),
+            Promise.race([
+              initStorage(),
+              new Promise((resolve) => setTimeout(resolve, 2500))
+            ])
+          ]);
           // 預先觸發瀏覽器載入語音清單，確保完針男聲語音就緒
           if ('speechSynthesis' in window) {
             window.speechSynthesis.getVoices();
